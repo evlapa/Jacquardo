@@ -54,6 +54,7 @@ document.getElementById('pattern-form').addEventListener('submit', (e) => {
 function renderScheme(grid, rowTypes) {
   const container = document.getElementById('scheme');
   container.innerHTML = '';
+  container.textContent = 'Рендер запущен: ' + grid.length + ' строк';
 
   const table = document.createElement('table');
   table.className = 'scheme-table';

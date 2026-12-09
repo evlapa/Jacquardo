@@ -19,6 +19,13 @@ const PALETTE = [
   '#d4a017', // цвет 5 — золотой
 ];
 
+// SVG-«галочка» лицевой петли. Цвет линий задаётся через currentColor.
+const STITCH_SVG = `
+<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M4 5 L10 16 L16 5" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
 /**
  * Собирает большую сетку из раппортов.
  * @param {number[][]} grid — исходный раппорт
@@ -36,8 +43,21 @@ function generatePattern(width, height, colors) {
   const rowTypes = [];
   const grid = [];
 
+  // Максимум базовых рядов — 30% от высоты (округление вниз)
+  const maxBase = Math.floor(height * 0.3);
+  let baseCount = 0;
+
+  // Заранее решаем, какие внутренние ряды могут быть базовыми
+  // (первый и последний — всегда жаккард, их не трогаем)
   for (let r = 0; r < height; r++) {
-    const isBase = Math.random() < 0.5;          // чистая монетка
+    const isEdge = (r === 0 || r === height - 1);
+
+    let isBase = false;
+    if (!isEdge && baseCount < maxBase) {
+      isBase = Math.random() < 0.5; // чистая монетка, но с учётом лимита
+      if (isBase) baseCount++;
+    }
+
     rowTypes.push(isBase ? 'base' : 'jacquard');
 
     const row = [];
@@ -48,7 +68,7 @@ function generatePattern(width, height, colors) {
   }
 
   return { grid, rowTypes };
-}
+  }
 
 document.getElementById('pattern-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -146,6 +166,7 @@ function tile(grid, mode, repeatsX, repeatsY) {
  * Рисует цветную сетку в контейнер.
  */
 function renderColorGrid(container, grid) {
+  if (!container) return;
   container.innerHTML = '';
   const table = document.createElement('table');
   table.className = 'color-table';
@@ -155,12 +176,24 @@ function renderColorGrid(container, grid) {
     row.forEach((colorIndex) => {
       const td = document.createElement('td');
       td.style.background = PALETTE[colorIndex] ?? '#ccc';
+      // цвет «петли» — контрастный к фону
+      td.style.color = isLight(PALETTE[colorIndex]) ? '#000' : '#fff';
+      td.innerHTML = STITCH_SVG;
       tr.appendChild(td);
     });
     table.appendChild(tr);
   });
 
   container.appendChild(table);
+}
+
+// Простая проверка «светлый ли цвет» — чтобы выбрать цвет линий
+function isLight(hex) {
+  if (!hex || hex[0] !== '#') return true;
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 150;
 }
 
 /**

@@ -152,8 +152,9 @@ h3 {
   width: var(--cell-size, 12px);
   height: var(--cell-size, 12px);
   padding: 0;
-  border: none;
+  border: 1px solid rgba(0, 0, 0, 0.06); /* едва заметная сетка */
   line-height: 0;
+  box-sizing: border-box;
 }
 
 .color-table td svg {

@@ -31,3 +31,27 @@ function generatePattern(width, height, colors) {
 
   return { grid, rowTypes };
 }
+
+document.getElementById('pattern-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const width  = Number(document.getElementById('width').value);
+  const height = Number(document.getElementById('height').value);
+  const colors = Number(document.getElementById('colors').value);
+
+  const errorEl = document.getElementById('error');
+  errorEl.hidden = true;
+
+  try {
+    const { grid, rowTypes } = generatePattern(width, height, colors);
+    renderScheme(grid, rowTypes);
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.hidden = false;
+  }
+});
+
+function renderScheme(grid, rowTypes) {
+  // здесь будет рендер таблицы — добавим на следующем шаге
+  console.log(grid, rowTypes);
+}

@@ -67,7 +67,6 @@ function generatePattern(width, height, colors) {
   }
 
   return { grid, rowTypes };
-  }
 
 document.getElementById('pattern-form').addEventListener('submit', (e) => {
   e.preventDefault();

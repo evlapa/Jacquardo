@@ -116,3 +116,47 @@ h2 {
   background: #faf8f4;
   color: #b8b0a4;
 }
+
+/* Примеры */
+.examples {
+  margin-top: 8px;
+}
+
+.example-block {
+  margin-bottom: 24px;
+  background: #fff;
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.example-block h3 {
+  font-size: 1rem;
+  margin: 0 0 4px;
+}
+
+.example-desc {
+  font-size: 0.85rem;
+  color: #6b6b6b;
+  margin: 0 0 10px;
+}
+
+.example-grid {
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.color-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  max-width: 100%;
+}
+
+.color-table td {
+  width: clamp(6px, 1.6vw, 14px);
+  height: clamp(6px, 1.6vw, 14px);
+  padding: 0;
+  border: none;
+}

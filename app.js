@@ -10,6 +10,24 @@
  * @param {number} colors — количество цветов (2–5)
  * @returns {{ grid: number[][], rowTypes: string[] }}
  */
+// --- Палитра цветов (5 цветов, подберите под свой вкус) ---
+const PALETTE = [
+  '#f5f0e6', // цвет 1 — базовый (светлый)
+  '#3b6ea5', // цвет 2 — синий
+  '#c0392b', // цвет 3 — красный
+  '#27865a', // цвет 4 — зелёный
+  '#d4a017', // цвет 5 — золотой
+];
+
+/**
+ * Собирает большую сетку из раппортов.
+ * @param {number[][]} grid — исходный раппорт
+ * @param {'repeat'|'mirror-h'|'mirror-hv'} mode
+ * @param {number} repeatsX — сколько раппортов по горизонтали
+ * @param {number} repeatsY — сколько по вертикали
+ * @returns {number[][]}
+ */
+
 function generatePattern(width, height, colors) {
   if (!Number.isInteger(width)  || width  < 3 || width  > 20) throw new Error('width: 3–20');
   if (!Number.isInteger(height) || height < 3 || height > 20) throw new Error('height: 3–20');

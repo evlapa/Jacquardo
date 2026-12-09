@@ -1,1 +1,118 @@
+* {
+  box-sizing: border-box;
+}
 
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden; /* запрет горизонтальной прокрутки на уровне страницы */
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f7f4ef;
+  color: #2b2b2b;
+  padding: 16px;
+  min-height: 100dvh;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+h1 {
+  font-size: 1.4rem;
+  margin: 0 0 16px;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin: 24px 0 8px;
+}
+
+/* Форма */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #fff;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.controls input {
+  padding: 8px 10px;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 100%;
+}
+
+.controls button {
+  padding: 10px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: #3b6ea5;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.controls button:active {
+  background: #2f5a86;
+}
+
+/* Ошибка */
+.error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: #fdecea;
+  color: #a12622;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+/* Контейнер схемы — без собственной прокрутки */
+.scheme {
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.scheme-table {
+  border-collapse: collapse;
+  background: #fff;
+  table-layout: fixed;
+  max-width: 100%;
+}
+
+.scheme-table td {
+  width: clamp(16px, 4vw, 28px);
+  height: clamp(16px, 4vw, 28px);
+  min-width: 0;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px solid #d8d2c8;
+  line-height: 1;
+  font-size: clamp(10px, 2.5vw, 16px);
+  padding: 0;
+}
+
+/* Базовые ряды — лёгкий фон, чтобы визуально отличать от жаккардовых */
+.scheme-table tr.row-base td {
+  background: #faf8f4;
+  color: #b8b0a4;
+}

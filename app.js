@@ -18,8 +18,21 @@ function generatePattern(width, height, colors) {
   const rowTypes = [];
   const grid = [];
 
+  // Максимум базовых рядов — 30% от высоты (округление вниз)
+  const maxBase = Math.floor(height * 0.3);
+  let baseCount = 0;
+
+  // Заранее решаем, какие внутренние ряды могут быть базовыми
+  // (первый и последний — всегда жаккард, их не трогаем)
   for (let r = 0; r < height; r++) {
-    const isBase = Math.random() < 0.5;          // чистая монетка
+    const isEdge = (r === 0 || r === height - 1);
+
+    let isBase = false;
+    if (!isEdge && baseCount < maxBase) {
+      isBase = Math.random() < 0.5; // чистая монетка, но с учётом лимита
+      if (isBase) baseCount++;
+    }
+
     rowTypes.push(isBase ? 'base' : 'jacquard');
 
     const row = [];

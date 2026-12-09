@@ -10,7 +10,7 @@ const PALETTE = [
 // SVG-«галочка» лицевой петли
 const STITCH_SVG = `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <path d="M2 3 L10 17 L18 3" fill="none" stroke="currentColor"
-        stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
 const SVG_MIN_CELL_PX = 7;

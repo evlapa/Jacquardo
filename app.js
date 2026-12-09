@@ -10,30 +10,6 @@
  * @param {number} colors — количество цветов (2–5)
  * @returns {{ grid: number[][], rowTypes: string[] }}
  */
-// --- Палитра цветов (5 цветов, подберите под свой вкус) ---
-const PALETTE = [
-  '#F0F0F0', // цвет 1 — базовый
-  '#FF6B35', // цвет 2 
-  '#333333', // цвет 3 
-  '#FFFFFF', // цвет 4 
-  '#007FFF', // цвет 5 
-];
-
-// SVG-«галочка» лицевой петли. Цвет линий задаётся через currentColor.
-const STITCH_SVG = `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M4 5 L10 16 L16 5" fill="none" stroke="currentColor"
-        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`;
-
-/**
- * Собирает большую сетку из раппортов.
- * @param {number[][]} grid — исходный раппорт
- * @param {'repeat'|'mirror-h'|'mirror-hv'} mode
- * @param {number} repeatsX — сколько раппортов по горизонтали
- * @param {number} repeatsY — сколько по вертикали
- * @returns {number[][]}
- */
-
 function generatePattern(width, height, colors) {
   if (!Number.isInteger(width)  || width  < 3 || width  > 20) throw new Error('width: 3–20');
   if (!Number.isInteger(height) || height < 3 || height > 20) throw new Error('height: 3–20');
@@ -42,21 +18,8 @@ function generatePattern(width, height, colors) {
   const rowTypes = [];
   const grid = [];
 
-  // Максимум базовых рядов — 30% от высоты (округление вниз)
-  const maxBase = Math.floor(height * 0.3);
-  let baseCount = 0;
-
-  // Заранее решаем, какие внутренние ряды могут быть базовыми
-  // (первый и последний — всегда жаккард, их не трогаем)
   for (let r = 0; r < height; r++) {
-    const isEdge = (r === 0 || r === height - 1);
-
-    let isBase = false;
-    if (!isEdge && baseCount < maxBase) {
-      isBase = Math.random() < 0.5; // чистая монетка, но с учётом лимита
-      if (isBase) baseCount++;
-    }
-
+    const isBase = Math.random() < 0.5;          // чистая монетка
     rowTypes.push(isBase ? 'base' : 'jacquard');
 
     const row = [];
@@ -67,6 +30,7 @@ function generatePattern(width, height, colors) {
   }
 
   return { grid, rowTypes };
+}
 
 document.getElementById('pattern-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -114,6 +78,15 @@ function renderScheme(grid, rowTypes) {
   container.appendChild(table);
 }
 
+// --- Палитра цветов (5 цветов, подберите под свой вкус) ---
+const PALETTE = [
+  '#f5f0e6', // цвет 1 — базовый (светлый)
+  '#3b6ea5', // цвет 2 — синий
+  '#c0392b', // цвет 3 — красный
+  '#27865a', // цвет 4 — зелёный
+  '#d4a017', // цвет 5 — золотой
+];
+
 /**
  * Собирает большую сетку из раппортов.
  * @param {number[][]} grid — исходный раппорт
@@ -155,7 +128,6 @@ function tile(grid, mode, repeatsX, repeatsY) {
  * Рисует цветную сетку в контейнер.
  */
 function renderColorGrid(container, grid) {
-  if (!container) return;
   container.innerHTML = '';
   const table = document.createElement('table');
   table.className = 'color-table';
@@ -165,24 +137,12 @@ function renderColorGrid(container, grid) {
     row.forEach((colorIndex) => {
       const td = document.createElement('td');
       td.style.background = PALETTE[colorIndex] ?? '#ccc';
-      // цвет «петли» — контрастный к фону
-      td.style.color = isLight(PALETTE[colorIndex]) ? '#000' : '#fff';
-      td.innerHTML = STITCH_SVG;
       tr.appendChild(td);
     });
     table.appendChild(tr);
   });
 
   container.appendChild(table);
-}
-
-// Простая проверка «светлый ли цвет» — чтобы выбрать цвет линий
-function isLight(hex) {
-  if (!hex || hex[0] !== '#') return true;
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150;
 }
 
 /**
@@ -207,4 +167,3 @@ function renderExamples(grid) {
     tile(grid, 'mirror-hv', 2, 2)
   );
 }
-

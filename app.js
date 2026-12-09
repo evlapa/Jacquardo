@@ -165,11 +165,14 @@ function renderColorGrid(container, grid, cellPx) {
     row.forEach((colorIndex) => {
       const td = document.createElement('td');
       const color = PALETTE[colorIndex] ?? '#ccc';
-      td.style.background = color;
 
       if (useSvg) {
-        td.style.color = isLight(color) ? '#000' : '#fff';
+        // Фон не красим — только цвет галки
+        td.style.color = color;
         td.innerHTML = STITCH_SVG;
+      } else {
+        // Мелкие клетки — заливка цветом (галки не читаются)
+        td.style.background = color;
       }
       tr.appendChild(td);
     });

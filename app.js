@@ -52,6 +52,28 @@ document.getElementById('pattern-form').addEventListener('submit', (e) => {
 });
 
 function renderScheme(grid, rowTypes) {
-  // здесь будет рендер таблицы — добавим на следующем шаге
-  console.log(grid, rowTypes);
+  const container = document.getElementById('scheme');
+  container.innerHTML = '';
+
+  const table = document.createElement('table');
+  table.className = 'scheme-table';
+
+  // Символы для цветов: 0 — пусто, 1 — ●, 2 — ×, 3 — ▲, 4 — ■
+  const symbols = ['', '●', '×', '▲', '■'];
+
+  grid.forEach((row, r) => {
+    const tr = document.createElement('tr');
+    if (rowTypes[r] === 'base') tr.classList.add('row-base');
+
+    row.forEach((colorIndex) => {
+      const td = document.createElement('td');
+      td.textContent = symbols[colorIndex] ?? '';
+      tr.appendChild(td);
+    });
+
+    table.appendChild(tr);
+  });
+
+  container.appendChild(table);
 }
+

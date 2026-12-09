@@ -13,7 +13,7 @@ const STITCH_SVG = `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" 
         stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
-const SVG_MIN_CELL_PX = 7;
+const SVG_MIN_CELL_PX = 12;
 const SETTINGS_KEY = 'jacquard-settings';
 
 // --- Генерация ---

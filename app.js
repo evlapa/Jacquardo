@@ -20,8 +20,7 @@ const PALETTE = [
 ];
 
 // SVG-«галочка» лицевой петли. Цвет линий задаётся через currentColor.
-const STITCH_SVG = `
-<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+const STITCH_SVG = `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <path d="M4 5 L10 16 L16 5" fill="none" stroke="currentColor"
         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;

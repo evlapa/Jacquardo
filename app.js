@@ -1,11 +1,6 @@
-// --- Палитра цветов ---
-const PALETTE = [
-  '#F0F0F0', // цвет 1 — базовый
-  '#FF6B35', // цвет 2
-  '#333333', // цвет 3
-  '#b4b4b4', // цвет 4
-'#007700', // цвет 5
-];
+// --- Два фиксированных цвета ---
+const COLOR_BASE     = '#F0F0F0'; // цвет 1 — базовый
+const COLOR_JACQUARD = '#FF6B35'; // цвет 2 — жаккардовый
 
 // SVG-«галочка» лицевой петли
 const STITCH_SVG = `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -16,11 +11,10 @@ const STITCH_SVG = `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" 
 const SVG_MIN_CELL_PX = 8;
 const SETTINGS_KEY = 'jacquard-settings';
 
-// --- Генерация ---
-function generatePattern(width, height, colors) {
+// --- Генерация (всегда 2 цвета) ---
+function generatePattern(width, height) {
   if (!Number.isInteger(width)  || width  < 3 || width  > 20) throw new Error('Петель должно быть 3–20');
   if (!Number.isInteger(height) || height < 3 || height > 20) throw new Error('Рядов должно быть 3–20');
-  if (!Number.isInteger(colors) || colors < 2 || colors > 5)  throw new Error('Цветов должно быть 2–5');
 
   const rowTypes = [];
   const grid = [];
@@ -40,7 +34,8 @@ function generatePattern(width, height, colors) {
 
     const row = [];
     for (let c = 0; c < width; c++) {
-      row.push(isBase ? 0 : Math.floor(Math.random() * colors));
+      // 0 — базовый цвет, 1 — жаккардовый
+      row.push(isBase ? 0 : Math.floor(Math.random() * 2));
     }
     grid.push(row);
   }
@@ -53,40 +48,36 @@ function readSettingsFromInputs() {
   return {
     width:  Number(document.getElementById('width').value),
     height: Number(document.getElementById('height').value),
-    colors: Number(document.getElementById('colors').value),
   };
 }
 
 function writeSettingsToInputs(settings) {
   document.getElementById('width').value  = settings.width;
   document.getElementById('height').value = settings.height;
-  document.getElementById('colors').value = settings.colors;
 }
 
 function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return { width: 10, height: 8, colors: 3 };
+    if (!raw) return { width: 10, height: 8 };
     const parsed = JSON.parse(raw);
-    // Простая валидация на случай повреждённых данных
     if (
       Number.isInteger(parsed.width)  && parsed.width  >= 3 && parsed.width  <= 20 &&
-      Number.isInteger(parsed.height) && parsed.height >= 3 && parsed.height <= 20 &&
-      Number.isInteger(parsed.colors) && parsed.colors >= 2 && parsed.colors <= 5
+      Number.isInteger(parsed.height) && parsed.height >= 3 && parsed.height <= 20
     ) {
-      return parsed;
+      return { width: parsed.width, height: parsed.height };
     }
   } catch (e) {
     // ignore
   }
-  return { width: 10, height: 8, colors: 3 };
+  return { width: 10, height: 8 };
 }
 
 function saveSettings(settings) {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch (e) {
-    // ignore — например, приватный режим
+    // ignore
   }
 }
 
@@ -98,7 +89,8 @@ function renderScheme(grid, rowTypes) {
   const table = document.createElement('table');
   table.className = 'scheme-table';
 
-  const symbols = ['', '●', '×', '▲', '■'];
+  // Только два символа: пусто (базовый) и ● (жаккардовый)
+  const symbols = ['', '●'];
 
   grid.forEach((row, r) => {
     const tr = document.createElement('tr');
@@ -156,7 +148,7 @@ function renderColorGrid(container, grid, cellPx) {
     const tr = document.createElement('tr');
     row.forEach((colorIndex) => {
       const td = document.createElement('td');
-      const color = PALETTE[colorIndex] ?? '#ccc';
+      const color = colorIndex === 0 ? COLOR_BASE : COLOR_JACQUARD;
 
       if (useSvg) {
         // Фон не красим — только цвет галки
@@ -222,11 +214,6 @@ settingsForm.addEventListener('submit', (e) => {
     settingsError.hidden = false;
     return;
   }
-  if (settings.colors < 2 || settings.colors > 5) {
-    settingsError.textContent = 'Цветов должно быть 2–5';
-    settingsError.hidden = false;
-    return;
-  }
 
   saveSettings(settings);
   settingsDialog.close();
@@ -239,7 +226,7 @@ document.getElementById('generate').addEventListener('click', () => {
   const settings = loadSettings();
 
   try {
-    const { grid, rowTypes } = generatePattern(settings.width, settings.height, settings.colors);
+    const { grid, rowTypes } = generatePattern(settings.width, settings.height);
     renderScheme(grid, rowTypes);
     renderExamples(grid);
   } catch (err) {

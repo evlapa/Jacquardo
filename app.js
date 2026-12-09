@@ -180,7 +180,7 @@ function renderExamples(grid) {
   if (!container) return;
 
   const available = container.clientWidth || (window.innerWidth - 48);
-  const minCell = 7;
+  const minCell = 12;
   const maxRepeats = Math.max(1, Math.floor(available / (w * minCell)));
   const repeatsX = Math.min(6, Math.max(2, maxRepeats));
   const cellPx = Math.floor(available / (w * repeatsX));

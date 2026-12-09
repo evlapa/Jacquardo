@@ -6,7 +6,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden; /* запрет горизонтальной прокрутки на уровне страницы */
+  overflow-x: hidden;
 }
 
 body {
@@ -33,50 +33,50 @@ h2 {
   margin: 24px 0 8px;
 }
 
-/* Форма */
-.controls {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: #fff;
-  padding: 16px;
-  border-radius: 12px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-}
-
-.controls label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.9rem;
-}
-
-.controls input {
-  padding: 8px 10px;
+h3 {
   font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  width: 100%;
+  margin: 0 0 4px;
 }
 
-.controls button {
-  padding: 10px 16px;
+/* Панель кнопок */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.btn {
+  flex: 1;
+  padding: 12px 16px;
   font-size: 1rem;
   font-weight: 600;
-  color: #fff;
-  background: #3b6ea5;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
 }
 
-.controls button:active {
+.btn-primary {
+  color: #fff;
+  background: #3b6ea5;
+}
+
+.btn-primary:active {
   background: #2f5a86;
+}
+
+.btn-secondary {
+  color: #3b6ea5;
+  background: #fff;
+  border: 1px solid #c8d6e5;
+}
+
+.btn-secondary:active {
+  background: #eef4fa;
 }
 
 /* Ошибка */
 .error {
-  margin: 12px 0 0;
+  margin: 0 0 12px;
   padding: 10px 12px;
   background: #fdecea;
   color: #a12622;
@@ -84,7 +84,7 @@ h2 {
   font-size: 0.9rem;
 }
 
-/* Контейнер схемы — без собственной прокрутки */
+/* Схема */
 .scheme {
   width: 100%;
   overflow: hidden;
@@ -111,7 +111,6 @@ h2 {
   padding: 0;
 }
 
-/* Базовые ряды — лёгкий фон, чтобы визуально отличать от жаккардовых */
 .scheme-table tr.row-base td {
   background: #faf8f4;
   color: #b8b0a4;
@@ -128,11 +127,6 @@ h2 {
   padding: 12px;
   border-radius: 12px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-}
-
-.example-block h3 {
-  font-size: 1rem;
-  margin: 0 0 4px;
 }
 
 .example-desc {
@@ -155,8 +149,8 @@ h2 {
 }
 
 .color-table td {
-  width: clamp(8px, 2vw, 16px);
-  height: clamp(8px, 2vw, 16px);
+  width: var(--cell-size, 12px);
+  height: var(--cell-size, 12px);
   padding: 0;
   border: none;
   line-height: 0;
@@ -168,9 +162,43 @@ h2 {
   display: block;
 }
 
-.color-table td {
-  width: clamp(6px, 1.6vw, 14px);
-  height: clamp(6px, 1.6vw, 14px);
-  padding: 0;
+/* Модалка настроек */
+.settings-dialog {
   border: none;
+  border-radius: 16px;
+  padding: 20px;
+  width: min(420px, calc(100vw - 32px));
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.settings-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.settings-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+}
+
+.settings-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.settings-dialog input {
+  padding: 10px 12px;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 100%;
+}
+
+.settings-dialog .btn {
+  width: 100%;
+  margin-top: 4px;
 }

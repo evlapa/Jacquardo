@@ -73,6 +73,7 @@ function readSettingsFromInputs() {
 function writeSettingsToInputs(settings) {
   document.getElementById('width').value  = settings.width;
   document.getElementById('height').value = settings.height;
+  document.getElementById('symmetric').checked = !!settings.symmetric;
 }
 
 function loadSettings() {

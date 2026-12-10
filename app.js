@@ -24,6 +24,7 @@ function generatePattern(width, height, symmetricH = false, symmetricV = false) 
   const randomWidth  = symmetricH ? Math.floor((width + 1) / 2) : width;
   const randomHeight = symmetricV ? Math.floor((height + 1) / 2) : height;
 
+  // Генерируем верхнюю (или единственную) часть
   for (let r = 0; r < randomHeight; r++) {
     const row = [];
     for (let c = 0; c < randomWidth; c++) {
@@ -37,9 +38,11 @@ function generatePattern(width, height, symmetricH = false, symmetricV = false) 
     grid.push(row);
   }
 
+  // Достраиваем вертикальную симметрию
   if (symmetricV) {
+    const centerOffset = (height % 2 === 1) ? 1 : 0;
     for (let r = 0; r < height - randomHeight; r++) {
-      grid.push([...grid[height - 1 - r]]);
+      grid.push([...grid[randomHeight - 1 - centerOffset - r]]);
     }
   }
 

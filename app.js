@@ -79,18 +79,22 @@ function writeSettingsToInputs(settings) {
 function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return { width: 10, height: 8 };
+    if (!raw) return { width: 10, height: 8, symmetric: false };
     const parsed = JSON.parse(raw);
     if (
       Number.isInteger(parsed.width)  && parsed.width  >= 3 && parsed.width  <= 20 &&
       Number.isInteger(parsed.height) && parsed.height >= 3 && parsed.height <= 20
     ) {
-      return { width: parsed.width, height: parsed.height };
+      return {
+        width: parsed.width,
+        height: parsed.height,
+        symmetric: !!parsed.symmetric,
+      };
     }
   } catch (e) {
     // ignore
   }
-  return { width: 10, height: 8 };
+  return { width: 10, height: 8, symmetric: false };
 }
 
 function saveSettings(settings) {

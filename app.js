@@ -250,7 +250,7 @@ document.getElementById('generate').addEventListener('click', () => {
   const settings = loadSettings();
 
   try {
-    const { grid, rowTypes } = generatePattern(settings.width, settings.height);
+    const { grid, rowTypes } = generatePattern(settings.width, settings.height, settings.symmetric);
     renderScheme(grid, rowTypes);
     renderExamples(grid);
   } catch (err) {

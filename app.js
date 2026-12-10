@@ -20,48 +20,25 @@ function generatePattern(width, height, symmetric = false) {
   if (!Number.isInteger(width)  || width  < 3 || width  > 20) throw new Error('Петель должно быть 3–20');
   if (!Number.isInteger(height) || height < 3 || height > 20) throw new Error('Рядов должно быть 3–20');
 
-  const rowTypes = [];
   const grid = [];
-  const maxBase = Math.floor(height * 0);
-  let baseCount = 0;
-
-  // Сколько петель генерировать случайно
-  // Чётная ширина: ровно половина
-  // Нечётная: половина + центральная
-  const randomWidth = symmetric
-    ? Math.floor((width + 1) / 2)
-    : width;
+  const randomWidth = symmetric ? Math.floor((width + 1) / 2) : width;
 
   for (let r = 0; r < height; r++) {
-    const isEdge = (r === 0 || r === height - 1);
-    let isBase = false;
-
-    if (!isEdge && baseCount < maxBase) {
-      isBase = Math.random() < 0.5;
-      if (isBase) baseCount++;
-    }
-
-    rowTypes.push(isBase ? 'base' : 'jacquard');
-
     const row = [];
     for (let c = 0; c < randomWidth; c++) {
-      row.push(isBase ? 0 : Math.floor(Math.random() * 2));
+      row.push(Math.floor(Math.random() * 2));
     }
-
-    // Достраиваем симметричную половину
     if (symmetric) {
       for (let c = 0; c < width - randomWidth; c++) {
         row.push(row[width - 1 - c]);
       }
     }
-
     grid.push(row);
   }
 
-  return { grid, rowTypes };
+  return grid;
 }
-
-// --- Настройки ---
+//-- Настройки ---
 function readSettingsFromInputs() {
   return {
     width:     Number(document.getElementById('width').value),

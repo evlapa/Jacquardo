@@ -33,7 +33,7 @@ function generatePattern(width, height, symmetricH = false, symmetricV = false) 
     if (symmetricH) {
   const hOffset = (width % 2 === 1) ? 1 : 0;
   for (let c = 0; c < width - randomWidth; c++) {
-    row.push(...row[randomWidth - 1 - hOffset - c]);
+    row.push(row[randomWidth - 1 - hOffset - c]);
   }
 }
     grid.push(row);

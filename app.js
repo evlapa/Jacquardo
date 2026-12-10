@@ -22,7 +22,7 @@ function generatePattern(width, height) {
 
   const rowTypes = [];
   const grid = [];
-  const maxBase = Math.floor(height * 0.3);
+  const maxBase = Math.floor(height * 0);
   let baseCount = 0;
 
   for (let r = 0; r < height; r++) {

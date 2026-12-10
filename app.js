@@ -64,8 +64,9 @@ function generatePattern(width, height, symmetric = false) {
 // --- Настройки ---
 function readSettingsFromInputs() {
   return {
-    width:  Number(document.getElementById('width').value),
-    height: Number(document.getElementById('height').value),
+    width:     Number(document.getElementById('width').value),
+    height:    Number(document.getElementById('height').value),
+    symmetric: document.getElementById('symmetric').checked,
   };
 }
 

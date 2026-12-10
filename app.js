@@ -31,10 +31,10 @@ function generatePattern(width, height, symmetricH = false, symmetricV = false) 
       row.push(Math.floor(Math.random() * 2));
     }
     if (symmetricH) {
-      for (let c = 0; c < width - randomWidth; c++) {
-        row.push(row[width - 1 - c]);
-      }
-    }
+  for (let c = 0; c < width - randomWidth; c++) {
+    row.push(row[randomWidth - 1 - c]);
+  }
+}
     grid.push(row);
   }
 

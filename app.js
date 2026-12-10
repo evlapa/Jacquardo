@@ -16,19 +16,20 @@ const SVG_MIN_CELL_PX = 8;
 const SETTINGS_KEY = 'jacquard-settings';
 
 // --- Генерация (всегда 2 цвета) ---
-function generatePattern(width, height, symmetric = false) {
+function generatePattern(width, height, symmetricH = false, symmetricV = false) {
   if (!Number.isInteger(width)  || width  < 3 || width  > 20) throw new Error('Петель должно быть 3–20');
   if (!Number.isInteger(height) || height < 3 || height > 20) throw new Error('Рядов должно быть 3–20');
 
   const grid = [];
-  const randomWidth = symmetric ? Math.floor((width + 1) / 2) : width;
+  const randomWidth  = symmetricH ? Math.floor((width + 1) / 2) : width;
+  const randomHeight = symmetricV ? Math.floor((height + 1) / 2) : height;
 
-  for (let r = 0; r < height; r++) {
+  for (let r = 0; r < randomHeight; r++) {
     const row = [];
     for (let c = 0; c < randomWidth; c++) {
       row.push(Math.floor(Math.random() * 2));
     }
-    if (symmetric) {
+    if (symmetricH) {
       for (let c = 0; c < width - randomWidth; c++) {
         row.push(row[width - 1 - c]);
       }
@@ -36,27 +37,36 @@ function generatePattern(width, height, symmetric = false) {
     grid.push(row);
   }
 
+  if (symmetricV) {
+    for (let r = 0; r < height - randomHeight; r++) {
+      grid.push([...grid[height - 1 - r]]);
+    }
+  }
+
   return grid;
 }
+
 //-- Настройки ---
 function readSettingsFromInputs() {
   return {
-    width:     Number(document.getElementById('width').value),
-    height:    Number(document.getElementById('height').value),
-    symmetric: document.getElementById('symmetric').checked,
+    width:      Number(document.getElementById('width').value),
+    height:     Number(document.getElementById('height').value),
+    symmetricH: document.getElementById('symmetric-h').checked,
+    symmetricV: document.getElementById('symmetric-v').checked,
   };
 }
 
 function writeSettingsToInputs(settings) {
   document.getElementById('width').value  = settings.width;
   document.getElementById('height').value = settings.height;
-  document.getElementById('symmetric').checked = !!settings.symmetric;
+  document.getElementById('symmetric-h').checked = !!settings.symmetricH;
+  document.getElementById('symmetric-v').checked = !!settings.symmetricV;
 }
 
 function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return { width: 10, height: 8, symmetric: false };
+    if (!raw) return { width: 10, height: 8, symmetricH: false, symmetricV: false };
     const parsed = JSON.parse(raw);
     if (
       Number.isInteger(parsed.width)  && parsed.width  >= 3 && parsed.width  <= 20 &&
@@ -65,13 +75,14 @@ function loadSettings() {
       return {
         width: parsed.width,
         height: parsed.height,
-        symmetric: !!parsed.symmetric,
+        symmetricH: !!parsed.symmetricH,
+        symmetricV: !!parsed.symmetricV,
       };
     }
   } catch (e) {
     // ignore
   }
-  return { width: 10, height: 8, symmetric: false };
+  return { width: 10, height: 8, symmetricH: false, symmetricV: false };
 }
 
 function saveSettings(settings) {
@@ -83,26 +94,22 @@ function saveSettings(settings) {
 }
 
 // --- Схема ---
-function renderScheme(grid, rowTypes) {
+function renderScheme(grid) {
   const container = document.getElementById('scheme');
   container.innerHTML = '';
 
   const table = document.createElement('table');
   table.className = 'scheme-table';
 
-  // Только два символа: пусто (базовый) и ● (жаккардовый)
   const symbols = ['', '●'];
 
-  grid.forEach((row, r) => {
+  grid.forEach((row) => {
     const tr = document.createElement('tr');
-    if (rowTypes[r] === 'base') tr.classList.add('row-base');
-
     row.forEach((colorIndex) => {
       const td = document.createElement('td');
       td.textContent = symbols[colorIndex] ?? '';
       tr.appendChild(td);
     });
-
     table.appendChild(tr);
   });
 
@@ -227,8 +234,13 @@ document.getElementById('generate').addEventListener('click', () => {
   const settings = loadSettings();
 
   try {
-    const { grid, rowTypes } = generatePattern(settings.width, settings.height, settings.symmetric);
-    renderScheme(grid, rowTypes);
+    const grid = generatePattern(
+      settings.width,
+      settings.height,
+      settings.symmetricH,
+      settings.symmetricV
+    );
+    renderScheme(grid);
     renderExamples(grid);
   } catch (err) {
     mainError.textContent = err.message;

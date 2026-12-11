@@ -27,10 +27,12 @@ function generatePattern(width, height, symmetricH = false, symmetricV = false) 
   // Генерируем верхнюю (или единственную) часть
   for (let r = 0; r < randomHeight; r++) {
     const row = [];
+    // Заполняем каждый ряд полностью случайным образом
   for (let i = 0; i < width; i++) {
     let c = Math.floor(Math.random() * 2) ;
     row.push(c) ;
   }
+    // Если есть галка симметрии по горизонтали, то перезаполняем вторую половину 
     if (symmerticH) {
   if (width % 2 === 1) {
    for (let i = 0, k = 1; i < randomWidth; i++, k++) {
@@ -39,8 +41,8 @@ row[-k] = row[i]
    } else {
     for (let i = 0, k = 1; i <= randomWidth; i++, k++) {
      row[-k] = row[i] 
-    }
    }
+  }
   }
     }
     grid.push(row);

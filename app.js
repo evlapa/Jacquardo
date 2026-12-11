@@ -35,6 +35,7 @@ function generatePattern(width, height, symmetricH = false, symmetricV = false) 
   if (width % 2 === 1) {
    for (let i = 0, k = 1; i < randomWidth; i++, k++) {
 row[-k] = row[i]
+   }
    } else {
     for (let i = 0, k = 1; i <= randomWidth; i++, k++) {
      row[-k] = row[i] 

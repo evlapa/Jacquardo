@@ -43,7 +43,6 @@ row[-k] = row[i]
      row[-k] = row[i] 
    }
   }
-  }
     }
     grid.push(row);
   }

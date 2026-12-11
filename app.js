@@ -27,15 +27,21 @@ function generatePattern(width, height, symmetricH = false, symmetricV = false) 
   // Генерируем верхнюю (или единственную) часть
   for (let r = 0; r < randomHeight; r++) {
     const row = [];
-    for (let c = 0; c < randomWidth; c++) {
-      row.push(Math.floor(Math.random() * 2));
-    }
-    if (symmetricH) {
-  const hOffset = (width % 2 === 1) ? 1 : 0;
-  for (let c = 0; c < width - randomWidth; c++) {
-    row.push(row[randomWidth - 1 - hOffset - c]);
+  for (let i = 0; i < width; i++) {
+    let c = Math.floor(Math.random() * 2) ;
+    row.push(c) ;
   }
-}
+    if (symmerticH) {
+  if (width % 2 === 1) {
+   for (let i = 0, k = 1; i < randomWidth; i++, k++) {
+row[-k] = row[i]
+   } else {
+    for (let i = 0, k = 1; i <= randomWidth; i++, k++) {
+     row[-k] = row[i] 
+    }
+   }
+  }
+    }
     grid.push(row);
   }
 

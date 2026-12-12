@@ -194,14 +194,19 @@ function renderExamples(grid) {
   if (!container) return;
 
   const available = container.clientWidth || (window.innerWidth - 48);
-  const minCell = 8;
-  const maxRepeats = Math.max(1, Math.floor(available / (w * minCell)));
-  const repeatsX = Math.min(6, Math.max(2, maxRepeats));
-  const cellPx = Math.floor(available / (w * repeatsX));
 
-  renderColorGrid(document.getElementById('example-1'), tile(grid, 'repeat',   repeatsX, 1), cellPx);
- // renderColorGrid(document.getElementById('example-2'), tile(grid, 'mirror-h', repeatsX, 1), cellPx);
- // renderColorGrid(document.getElementById('example-3'), tile(grid, 'mirror-hv', 2, 2),        cellPx);
+  // Фиксированный размер клетки
+  const cellPx = Math.max(8, Math.min(14, Math.floor(available / w)));
+  // Сколько столбцов влезет
+  const maxCols = Math.max(w, Math.floor(available / cellPx));
+  // Сколько целых раппортов нужно, чтобы покрыть maxCols (с запасом)
+  const repeatsX = Math.ceil(maxCols / w);
+
+  // Собираем с запасом и обрезаем по maxCols
+  const tiled = tile(grid, 'repeat', repeatsX, 1);
+  const clipped = tiled.map(row => row.slice(0, maxCols));
+
+  renderColorGrid(document.getElementById('example-1'), clipped, cellPx);
 }
 
 // --- Инициализация ---

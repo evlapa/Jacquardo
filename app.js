@@ -201,7 +201,7 @@ function renderExamples(grid) {
   const available = container.clientWidth || (window.innerWidth - 48);
 
   // Фиксированный размер клетки
-  const cellPx = Math.max(8, Math.min(14, Math.floor(available / w)));
+  const cellPx = Math.max(5, Math.min(8, Math.floor(available / w)));
   // Сколько столбцов влезет
   const maxCols = Math.max(w, Math.floor(available / cellPx));
   // Сколько целых раппортов нужно, чтобы покрыть maxCols (с запасом)

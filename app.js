@@ -1,9 +1,5 @@
 vkBridge.send('VKWebAppInit');
 
-// // Инициализация VK Bridge — обязательна для работы мини-приложения
-// if (typeof vkBridge !== 'undefined') {
-  
-// }
 // --- Два фиксированных цвета ---
 const COLOR_BASE     = '#F0F0F0'; // цвет 1 — базовый
 const COLOR_JACQUARD = '#FF6B35'; // цвет 2 — жаккардовый
@@ -106,6 +102,28 @@ function saveSettings(settings) {
     // ignore
   }
 }
+
+function generateAndRender() {
+  mainError.hidden = true;
+
+  const settings = loadSettings();
+
+  try {
+    const grid = generatePattern(
+      settings.width,
+      settings.height,
+      settings.symmetricH,
+      settings.symmetricV
+    );
+    renderScheme(grid);
+    renderExamples(grid);
+  } catch (err) {
+    mainError.textContent = err.message;
+    mainError.hidden = false;
+  }
+}
+
+document.getElementById('generate').addEventListener('click', generateAndRender);
 
 // --- Схема ---
 function renderScheme(grid) {
@@ -253,6 +271,7 @@ settingsForm.addEventListener('submit', (e) => {
 
   saveSettings(settings);
   settingsDialog.close();
+  generateAndRender();  
 });
 
 // Генерация по кнопке на главном экране

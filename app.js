@@ -116,20 +116,29 @@ function renderScheme(grid) {
   table.className = 'scheme-table';
 
   const symbols = ['', '●'];
+  const height = grid.length;
 
-  grid.forEach((row) => {
+  grid.forEach((row, r) => {
     const tr = document.createElement('tr');
+
     row.forEach((colorIndex) => {
       const td = document.createElement('td');
       td.textContent = symbols[colorIndex] ?? '';
       tr.appendChild(td);
     });
+
+    // Номер ряда: снизу вверх, только нечётные
+    const rowNumber = height - r;  // верхняя строка = height, нижняя = 1
+    const numTd = document.createElement('td');
+    numTd.className = 'row-number';
+    numTd.textContent = (rowNumber % 2 === 1) ? rowNumber : '';
+    tr.appendChild(numTd);
+
     table.appendChild(tr);
   });
 
   container.appendChild(table);
 }
-
 // --- Компоновка примеров ---
 function tile(grid, mode, repeatsX, repeatsY) {
   const h = grid.length;

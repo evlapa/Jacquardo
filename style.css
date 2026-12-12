@@ -217,3 +217,16 @@ h3 {
   margin: 0;
   flex-shrink: 0;
 }
+
+.scheme-table td.row-number {
+  width: auto;
+  min-width: 24px;
+  padding: 0 6px;
+  border: none;
+  border-left: 1px solid #d8d2c8;
+  background: transparent;
+  font-size: 0.75rem;
+  color: #6b6b6b;
+  text-align: right;
+  vertical-align: middle;
+}

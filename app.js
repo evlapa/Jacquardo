@@ -198,8 +198,8 @@ function renderExamples(grid) {
   const cellPx = Math.floor(available / (w * repeatsX));
 
   renderColorGrid(document.getElementById('example-1'), tile(grid, 'repeat',   repeatsX, 1), cellPx);
-  renderColorGrid(document.getElementById('example-2'), tile(grid, 'mirror-h', repeatsX, 1), cellPx);
-  renderColorGrid(document.getElementById('example-3'), tile(grid, 'mirror-hv', 2, 2),        cellPx);
+ // renderColorGrid(document.getElementById('example-2'), tile(grid, 'mirror-h', repeatsX, 1), cellPx);
+ // renderColorGrid(document.getElementById('example-3'), tile(grid, 'mirror-hv', 2, 2),        cellPx);
 }
 
 // --- Инициализация ---

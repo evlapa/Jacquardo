@@ -103,28 +103,6 @@ function saveSettings(settings) {
   }
 }
 
-function generateAndRender() {
-  mainError.hidden = true;
-
-  const settings = loadSettings();
-
-  try {
-    const grid = generatePattern(
-      settings.width,
-      settings.height,
-      settings.symmetricH,
-      settings.symmetricV
-    );
-    renderScheme(grid);
-    renderExamples(grid);
-  } catch (err) {
-    mainError.textContent = err.message;
-    mainError.hidden = false;
-  }
-}
-
-document.getElementById('generate').addEventListener('click', generateAndRender);
-
 // --- Схема ---
 function renderScheme(grid) {
   const container = document.getElementById('scheme');
@@ -235,6 +213,28 @@ function renderExamples(grid) {
 
   renderColorGrid(document.getElementById('example-1'), clipped, cellPx);
 }
+
+function generateAndRender() {
+  mainError.hidden = true;
+
+  const settings = loadSettings();
+
+  try {
+    const grid = generatePattern(
+      settings.width,
+      settings.height,
+      settings.symmetricH,
+      settings.symmetricV
+    );
+    renderScheme(grid);
+    renderExamples(grid);
+  } catch (err) {
+    mainError.textContent = err.message;
+    mainError.hidden = false;
+  }
+}
+
+document.getElementById('generate').addEventListener('click', generateAndRender);
 
 // --- Инициализация ---
 const settingsDialog = document.getElementById('settings-dialog');

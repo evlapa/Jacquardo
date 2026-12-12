@@ -1,7 +1,9 @@
-// Инициализация VK Bridge — обязательна для работы мини-приложения
-if (typeof vkBridge !== 'undefined') {
-  vkBridge.send('VKWebAppInit');
-}
+vkBridge.send('VKWebAppInit');
+
+// // Инициализация VK Bridge — обязательна для работы мини-приложения
+// if (typeof vkBridge !== 'undefined') {
+  
+// }
 // --- Два фиксированных цвета ---
 const COLOR_BASE     = '#F0F0F0'; // цвет 1 — базовый
 const COLOR_JACQUARD = '#FF6B35'; // цвет 2 — жаккардовый

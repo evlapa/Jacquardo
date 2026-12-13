@@ -21,12 +21,10 @@ const SVG_MIN_CELL_PX = 8;
 // --- Генерация (всегда 2 цвета) ---
 function generatePattern(width, height, symmetricH = false, symmetricV = false) {
   if (!Number.isInteger(width) || width < 3 || width > 20) {
-    console.log(typeof width, width);
     throw new Error('Петель должно быть 3–20');
   }
 
   if (!Number.isInteger(height) || height < 3 || height > 20) {
-    console.log(typeof height, height);
     throw new Error('Рядов должно быть 3–20');
   }
 

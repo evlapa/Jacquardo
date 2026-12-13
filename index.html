@@ -21,18 +21,19 @@
 
     <p id="error" class="error" hidden></p>
 
-    <section class="result">
-      <h2>Схема узора</h2>
-      <div id="scheme" class="scheme"></div>
-    </section>
+       <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="pattern">Узор</button>
+      <button type="button" class="tab-btn" data-tab="scheme">Схема</button>
+    </div>
 
-    <section class="examples">
-      <h2>Результат</h2>
-
+    <section id="tab-pattern" class="tab-panel active">
       <div class="example-block">
-        <p class="example-desc">Примерно так будет выглядеть связанный узор</p>
         <div id="example-1" class="example-grid"></div>
       </div>
+    </section>
+
+    <section id="tab-scheme" class="tab-panel">
+      <div id="scheme" class="scheme"></div>
     </section>
   </main>
 

@@ -2,12 +2,12 @@ vkBridge.send('VKWebAppInit');
 
 // --- Инициализация ---
 const settingsDialog = document.getElementById('settings-dialog');
-const settingsForm   = document.getElementById('settings-form');
-const settingsError  = document.getElementById('settings-error');
-const mainError      = document.getElementById('error');
+const settingsForm = document.getElementById('settings-form');
+const settingsError = document.getElementById('settings-error');
+const mainError = document.getElementById('error');
 
 // --- Два фиксированных цвета ---
-const COLOR_BASE     = '#F0F0F0'; // цвет 1 — базовый
+const COLOR_BASE = '#F0F0F0'; // цвет 1 — базовый
 const COLOR_JACQUARD = '#FF6B35'; // цвет 2 — жаккардовый
 
 // SVG-«галочка» лицевой петли
@@ -17,36 +17,35 @@ const STITCH_SVG = `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" 
 </svg>`;
 
 const SVG_MIN_CELL_PX = 8;
-const SETTINGS_KEY = 'jacquard-settings';
 
 // --- Генерация (всегда 2 цвета) ---
 function generatePattern(width, height, symmetricH = false, symmetricV = false) {
-  if (!Number.isInteger(width)  || width  < 3 || width  > 20) throw new Error('Петель должно быть 3–20');
+  if (!Number.isInteger(width) || width < 3 || width > 20) throw new Error('Петель должно быть 3–20');
   if (!Number.isInteger(height) || height < 3 || height > 20) throw new Error('Рядов должно быть 3–20');
 
   const grid = [];
-  const randomWidth  = symmetricH ? Math.floor((width + 1) / 2) : width;
+  const randomWidth = symmetricH ? Math.floor((width + 1) / 2) : width;
   const randomHeight = symmetricV ? Math.floor((height + 1) / 2) : height;
 
   // Генерируем верхнюю (или единственную) часть
   for (let r = 0; r < randomHeight; r++) {
     const row = [];
     // Заполняем каждый ряд полностью случайным образом
-  for (let i = 0; i < width; i++) {
-    let c = Math.floor(Math.random() * 2) ;
-    row.push(c) ;
-  }
+    for (let i = 0; i < width; i++) {
+      let c = Math.floor(Math.random() * 2);
+      row.push(c);
+    }
     // Если есть галка симметрии по горизонтали, то перезаполняем вторую половину 
     if (symmetricH) {
-  if (width % 2 === 1) {
-   for (let i = 0, k = 1; i < randomWidth; i++, k++) {
-row[row.length - k] = row[i]
-   }
-   } else {
-    for (let i = 0, k = 1; i <= randomWidth; i++, k++) {
-     row[row.length - k] = row[i] 
-   }
-  }
+      if (width % 2 === 1) {
+        for (let i = 0, k = 1; i < randomWidth; i++, k++) {
+          row[row.length - k] = row[i]
+        }
+      } else {
+        for (let i = 0, k = 1; i <= randomWidth; i++, k++) {
+          row[row.length - k] = row[i]
+        }
+      }
     }
     grid.push(row);
   }
@@ -64,49 +63,21 @@ row[row.length - k] = row[i]
 
 //-- Настройки ---
 function readSettingsFromInputs() {
+  const w = Number(document.getElementById('width').value);
+  const h = Number(document.getElementById('height').value);
   return {
-    width:      Number(document.getElementById('width').value),
-    height:     Number(document.getElementById('height').value),
+    width: Number.isInteger(w) && w >= 3 && w <= 20 ? w : 10,
+    height: Number.isInteger(h) && h >= 3 && h <= 20 ? h : 8,
     symmetricH: document.getElementById('symmetric-h').checked,
     symmetricV: document.getElementById('symmetric-v').checked,
   };
 }
 
 function writeSettingsToInputs(settings) {
-  document.getElementById('width').value  = settings.width;
+  document.getElementById('width').value = settings.width;
   document.getElementById('height').value = settings.height;
   document.getElementById('symmetric-h').checked = !!settings.symmetricH;
   document.getElementById('symmetric-v').checked = !!settings.symmetricV;
-}
-
-function loadSettings() {
-  try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return { width: 10, height: 8, symmetricH: false, symmetricV: false };
-    const parsed = JSON.parse(raw);
-    if (
-      Number.isInteger(parsed.width)  && parsed.width  >= 3 && parsed.width  <= 20 &&
-      Number.isInteger(parsed.height) && parsed.height >= 3 && parsed.height <= 20
-    ) {
-      return {
-        width: parsed.width,
-        height: parsed.height,
-        symmetricH: !!parsed.symmetricH,
-        symmetricV: !!parsed.symmetricV,
-      };
-    }
-  } catch (e) {
-    // ignore
-  }
-  return { width: 10, height: 8, symmetricH: false, symmetricV: false };
-}
-
-function saveSettings(settings) {
-  try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-  } catch (e) {
-    // ignore
-  }
 }
 
 // --- Схема ---
@@ -233,16 +204,14 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => activateTab(btn.dataset.tab));
 });
 
-function generateAndRender(settings) {
+function generateAndRender() {
   mainError.hidden = true;
-  const s = settings || loadSettings();
+
+  const s = readSettingsFromInputs();
 
   try {
     const grid = generatePattern(s.width, s.height, s.symmetricH, s.symmetricV);
-
-    // Сначала показываем таб «Узор», чтобы clientWidth был корректным
     activateTab('pattern');
-
     renderScheme(grid);
     renderExamples(grid);
   } catch (err) {
@@ -250,14 +219,11 @@ function generateAndRender(settings) {
     mainError.hidden = false;
   }
 }
-document.getElementById('generate').addEventListener('click', generateAndRender);
 
-// Подставляем сохранённые настройки в поля при загрузке
-writeSettingsToInputs(loadSettings());
+document.getElementById('generate').addEventListener('click', generateAndRender);
 
 // Открытие модалки
 document.getElementById('open-settings').addEventListener('click', () => {
-  writeSettingsToInputs(loadSettings());
   settingsError.hidden = true;
   settingsDialog.showModal();
 });
@@ -279,7 +245,6 @@ settingsForm.addEventListener('submit', (e) => {
     return;
   }
 
-  saveSettings(settings);
   settingsDialog.close();
-  generateAndRender();  
+  generateAndRender();
 });

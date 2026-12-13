@@ -5,6 +5,7 @@ const settingsDialog = document.getElementById('settings-dialog');
 const settingsForm = document.getElementById('settings-form');
 const settingsError = document.getElementById('settings-error');
 const mainError = document.getElementById('error');
+let currentGrid = null;
 
 // --- Два фиксированных цвета ---
 const COLOR_BASE = '#F0F0F0'; // цвет 1 — базовый
@@ -229,12 +230,11 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
 function generateAndRender() {
   mainError.hidden = true;
-
   const s = readSettingsFromInputs();
 
   try {
     const grid = generatePattern(s.width, s.height, s.symmetricH, s.symmetricV);
-    console.log(grid);
+    currentGrid = grid;              // ← запоминаем
     activateTab('pattern');
     renderScheme(grid);
     renderExamples(grid);
@@ -272,3 +272,191 @@ settingsForm.addEventListener('submit', (e) => {
   settingsDialog.close();
   generateAndRender();
 });
+
+// --- Избранное (VK Storage) ---
+const FAVORITES_KEY_PREFIX = 'pattern_';
+const FAVORITES_LIMIT = 20;
+
+// Сохранить текущий узор
+async function saveCurrentPattern() {
+  const favoritesError = document.getElementById('favorites-error');
+  favoritesError.hidden = true;
+
+  // Проверяем, что есть текущая схема
+  if (!currentGrid) {
+    favoritesError.textContent = 'Сначала создайте узор';
+    favoritesError.hidden = false;
+    return;
+  }
+
+  try {
+    // Получаем список ключей
+    const keysResp = await vkBridge.send('VKWebAppStorageGetKeys', {
+      count: 1000,
+      offset: 0,
+    });
+    const allKeys = keysResp.keys || [];
+
+    // Получаем значения, чтобы отфильтровать удалённые (пустые)
+    const valuesResp = await vkBridge.send('VKWebAppStorageGet', {
+      keys: allKeys,
+    });
+    const aliveKeys = (valuesResp.keys || [])
+      .filter(item => item.value && item.value.length > 0)
+      .map(item => item.key);
+
+    if (aliveKeys.length >= FAVORITES_LIMIT) {
+      favoritesError.textContent =
+        `Достигнут лимит избранного (${FAVORITES_LIMIT}). Удалите одну схему, чтобы сохранить новую.`;
+      favoritesError.hidden = false;
+      return;
+    }
+
+    // Формируем ключ и значение
+    const ts = Date.now();
+    const key = FAVORITES_KEY_PREFIX + ts;
+    const settings = readSettingsFromInputs();
+    const payload = {
+      w: currentGrid[0].length,
+      h: currentGrid.length,
+      sh: settings.symmetricH,
+      sv: settings.symmetricV,
+      g: serializeGrid(currentGrid),
+      ts,
+    };
+
+    await vkBridge.send('VKWebAppStorageSet', {
+      key,
+      value: JSON.stringify(payload),
+    });
+
+    await loadFavorites();
+  } catch (err) {
+    favoritesError.textContent = 'Ошибка сохранения: ' + err.message;
+    favoritesError.hidden = false;
+  }
+}
+
+// Загрузить список избранного
+async function loadFavorites() {
+  const list = document.getElementById('favorites-list');
+  const favoritesError = document.getElementById('favorites-error');
+  favoritesError.hidden = true;
+
+  try {
+    const keysResp = await vkBridge.send('VKWebAppStorageGetKeys', {
+      count: 1000,
+      offset: 0,
+    });
+    const allKeys = (keysResp.keys || []).filter(k => k.startsWith(FAVORITES_KEY_PREFIX));
+
+    if (allKeys.length === 0) {
+      list.innerHTML = '<p class="favorites-empty">Пока ничего не сохранено</p>';
+      return;
+    }
+
+    const valuesResp = await vkBridge.send('VKWebAppStorageGet', {
+      keys: allKeys,
+    });
+
+    const items = (valuesResp.keys || [])
+      .filter(item => item.value && item.value.length > 0)
+      .map(item => {
+        try { return { key: item.key, ...JSON.parse(item.value) }; }
+        catch { return null; }
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.ts - a.ts);
+
+    if (items.length === 0) {
+      list.innerHTML = '<p class="favorites-empty">Пока ничего не сохранено</p>';
+      return;
+    }
+
+    list.innerHTML = '';
+    items.forEach(item => list.appendChild(createFavoriteItem(item)));
+  } catch (err) {
+    favoritesError.textContent = 'Ошибка загрузки: ' + err.message;
+    favoritesError.hidden = false;
+  }
+}
+
+// Создать DOM-элемент для одного сохранённого узора
+function createFavoriteItem(item) {
+  const el = document.createElement('div');
+  el.className = 'favorite-item';
+
+  // Мини-превью
+  const preview = document.createElement('div');
+  preview.className = 'favorite-preview';
+  const grid = deserializeGrid(item.g);
+  grid.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'favorite-preview-row';
+    row.forEach(cell => {
+      const cellEl = document.createElement('div');
+      cellEl.className = 'favorite-preview-cell';
+      cellEl.style.background = cell === 0 ? COLOR_BASE : COLOR_JACQUARD;
+      rowEl.appendChild(cellEl);
+    });
+    preview.appendChild(rowEl);
+  });
+  el.appendChild(preview);
+
+  // Мета
+  const meta = document.createElement('div');
+  meta.className = 'favorite-meta';
+  const date = new Date(item.ts).toLocaleString('ru-RU', {
+    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+  });
+  meta.textContent = `${item.w}×${item.h} · ${date}`;
+  el.appendChild(meta);
+
+  // Кнопка удаления
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'favorite-delete';
+  del.textContent = '✕';
+  del.addEventListener('click', async (e) => {
+    e.stopPropagation();  // чтобы не сработал клик по всему элементу
+    await deleteFavorite(item.key);
+  });
+  el.appendChild(del);
+
+  // Клик по элементу — загрузить схему
+  el.addEventListener('click', () => loadFavorite(item));
+  return el;
+}
+
+// Загрузить сохранённый узор в основное окно
+function loadFavorite(item) {
+  const grid = deserializeGrid(item.g);
+  writeSettingsToInputs({
+    width: item.w,
+    height: item.h,
+    symmetricH: !!item.sh,
+    symmetricV: !!item.sv,
+  });
+  currentGrid = grid;
+  activateTab('pattern');
+  renderScheme(grid);
+  renderExamples(grid);
+}
+
+// Удалить из избранного
+async function deleteFavorite(key) {
+  try {
+    await vkBridge.send('VKWebAppStorageSet', { key, value: '' });
+    await loadFavorites();
+  } catch (err) {
+    const favoritesError = document.getElementById('favorites-error');
+    favoritesError.textContent = 'Ошибка удаления: ' + err.message;
+    favoritesError.hidden = false;
+  }
+}
+
+// Инициализация кнопки «Сохранить»
+document.getElementById('save-pattern').addEventListener('click', saveCurrentPattern);
+
+// Загрузка фаворитов
+loadFavorites();

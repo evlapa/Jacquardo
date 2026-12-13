@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Генератор жаккардовых узоров</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <main class="app">
     <h1>Генератор жаккардовых узоров</h1>
@@ -15,13 +17,24 @@
         ⚙️ Настройки
       </button>
       <button type="button" id="generate" class="btn btn-primary">
-  🔄 Создать схему
-</button>
+        🔄 Создать схему
+      </button>
     </div>
 
     <p id="error" class="error" hidden></p>
 
-       <div class="tabs">
+    <section class="favorites">
+      <div class="favorites-header">
+        <h2>Избранное</h2>
+        <button type="button" id="save-pattern" class="btn btn-primary btn-small">
+          💾 Сохранить узор
+        </button>
+      </div>
+      <p id="favorites-error" class="error" hidden></p>
+      <div id="favorites-list" class="favorites-list"></div>
+    </section>
+
+    <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="pattern">Узор</button>
       <button type="button" class="tab-btn" data-tab="scheme">Схема</button>
     </div>
@@ -52,7 +65,7 @@
         <input type="number" id="height" min="3" max="20" value="8" required>
       </label>
 
-              <label class="checkbox-label">
+      <label class="checkbox-label">
         <input type="checkbox" id="symmetric-h">
         Симметрия по горизонтали
       </label>
@@ -61,14 +74,15 @@
         <input type="checkbox" id="symmetric-v">
         Симметрия по вертикали
       </label>
-      
+
       <p id="settings-error" class="error" hidden></p>
 
       <button type="submit" class="btn btn-primary">Готово</button>
     </form>
   </dialog>
-<script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
   <script src="app.js"></script>
-  
+
 </body>
+
 </html>

@@ -267,3 +267,97 @@ h3 {
 .tab-panel.active {
   display: block;
 }
+
+/* Избранное */
+.favorites {
+  margin-top: 24px;
+  padding: 12px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.favorites-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.favorites-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.btn-small {
+  flex: none;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.favorites-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.favorite-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid #e0dcd4;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.favorite-item:active {
+  background: #f7f4ef;
+}
+
+.favorite-preview {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.favorite-preview-row {
+  display: flex;
+  gap: 1px;
+}
+
+.favorite-preview-cell {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+}
+
+.favorite-meta {
+  flex: 1;
+  font-size: 0.8rem;
+  color: #6b6b6b;
+}
+
+.favorite-delete {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #fdecea;
+  color: #a12622;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.favorite-delete:active {
+  background: #f8d7da;
+}
+
+.favorites-empty {
+  padding: 12px;
+  text-align: center;
+  color: #6b6b6b;
+  font-size: 0.9rem;
+}

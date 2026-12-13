@@ -1,5 +1,11 @@
 vkBridge.send('VKWebAppInit');
 
+// --- Инициализация ---
+const settingsDialog = document.getElementById('settings-dialog');
+const settingsForm   = document.getElementById('settings-form');
+const settingsError  = document.getElementById('settings-error');
+const mainError      = document.getElementById('error');
+
 // --- Два фиксированных цвета ---
 const COLOR_BASE     = '#F0F0F0'; // цвет 1 — базовый
 const COLOR_JACQUARD = '#FF6B35'; // цвет 2 — жаккардовый
@@ -246,12 +252,6 @@ function generateAndRender(settings) {
 }
 document.getElementById('generate').addEventListener('click', generateAndRender);
 
-// --- Инициализация ---
-const settingsDialog = document.getElementById('settings-dialog');
-const settingsForm   = document.getElementById('settings-form');
-const settingsError  = document.getElementById('settings-error');
-const mainError      = document.getElementById('error');
-
 // Подставляем сохранённые настройки в поля при загрузке
 writeSettingsToInputs(loadSettings());
 
@@ -282,25 +282,4 @@ settingsForm.addEventListener('submit', (e) => {
   saveSettings(settings);
   settingsDialog.close();
   generateAndRender();  
-});
-
-// Генерация по кнопке на главном экране
-document.getElementById('generate').addEventListener('click', () => {
-  mainError.hidden = true;
-
-  const settings = loadSettings();
-
-  try {
-    const grid = generatePattern(
-      settings.width,
-      settings.height,
-      settings.symmetricH,
-      settings.symmetricV
-    );
-    renderScheme(grid);
-    renderExamples(grid);
-  } catch (err) {
-    mainError.textContent = err.message;
-    mainError.hidden = false;
-  }
 });

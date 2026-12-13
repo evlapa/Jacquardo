@@ -66,6 +66,24 @@ function generatePattern(width, height, symmetricH = false, symmetricV = false) 
   return grid;
 }
 
+// --- Сериализация сетки ---
+function serializeGrid(grid) {
+  return grid.map(row => row.join('')).join('|');
+}
+
+function deserializeGrid(str) {
+  if (typeof str !== 'string' || str.length === 0) {
+    throw new Error('Пустая строка схемы');
+  }
+  return str.split('|').map(rowStr =>
+    rowStr.split('').map(ch => {
+      const n = Number(ch);
+      if (n !== 0 && n !== 1) throw new Error('Недопустимый символ: ' + ch);
+      return n;
+    })
+  );
+}
+
 //-- Настройки ---
 function readSettingsFromInputs() {
   const w = Number(document.getElementById('width').value);

@@ -214,18 +214,29 @@ function renderExamples(grid) {
   renderColorGrid(document.getElementById('example-1'), clipped, cellPx);
 }
 
-function generateAndRender() {
-  mainError.hidden = true;
+function activateTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === 'tab-' + name);
+  });
+}
 
-  const settings = loadSettings();
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+});
+
+function generateAndRender(settings) {
+  mainError.hidden = true;
+  const s = settings || loadSettings();
 
   try {
-    const grid = generatePattern(
-      settings.width,
-      settings.height,
-      settings.symmetricH,
-      settings.symmetricV
-    );
+    const grid = generatePattern(s.width, s.height, s.symmetricH, s.symmetricV);
+
+    // Сначала показываем таб «Узор», чтобы clientWidth был корректным
+    activateTab('pattern');
+
     renderScheme(grid);
     renderExamples(grid);
   } catch (err) {
@@ -233,7 +244,6 @@ function generateAndRender() {
     mainError.hidden = false;
   }
 }
-
 document.getElementById('generate').addEventListener('click', generateAndRender);
 
 // --- Инициализация ---

@@ -109,6 +109,12 @@ function renderScheme(grid) {
   const container = document.getElementById('scheme');
   container.innerHTML = '';
 
+  // Доступная высота: от верха контейнера до низа viewport, минус запас
+  const rect = container.getBoundingClientRect();
+  const availableHeight = window.innerHeight - rect.top - 32; // 32px запас
+  const rows = grid.length;
+  const cellSize = Math.floor(Math.min(availableHeight / rows, 28)); // не больше 28px
+
   const table = document.createElement('table');
   table.className = 'scheme-table';
 
@@ -279,6 +285,15 @@ const FAVORITES_LIMIT = 20;
 
 // Сохранить текущий узор
 async function saveCurrentPattern() {
+  const currentSerialized = serializeGrid(currentGrid);
+
+  for (const item of existingItems) {
+    if (item.g === currentSerialized) {
+      favoritesError.textContent = 'Этот узор уже сохранён в избранном';
+      favoritesError.hidden = false;
+      return;  // не тратим ключ
+    }
+  }
   const favoritesError = document.getElementById('favorites-error');
   favoritesError.hidden = true;
 
@@ -329,6 +344,10 @@ async function saveCurrentPattern() {
       key,
       value: JSON.stringify(payload),
     });
+
+    // После await vkBridge.send('VKWebAppStorageSet', { key, value });
+    const check = await vkBridge.send('VKWebAppStorageGet', { keys: [key] });
+    console.log('Проверка сохранения:', check.keys[0].value === JSON.stringify(payload) ? '✅ OK' : '❌ Не совпало');
 
     await loadFavorites();
   } catch (err) {

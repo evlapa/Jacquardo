@@ -20,8 +20,15 @@ const SVG_MIN_CELL_PX = 8;
 
 // --- Генерация (всегда 2 цвета) ---
 function generatePattern(width, height, symmetricH = false, symmetricV = false) {
-  if (!Number.isInteger(width) || width < 3 || width > 20) throw new Error('Петель должно быть 3–20');
-  if (!Number.isInteger(height) || height < 3 || height > 20) throw new Error('Рядов должно быть 3–20');
+  if (!Number.isInteger(width) || width < 3 || width > 20) {
+    console.log(typeof width, width);
+    throw new Error('Петель должно быть 3–20');
+  }
+
+  if (!Number.isInteger(height) || height < 3 || height > 20) {
+    console.log(typeof height, height);
+    throw new Error('Рядов должно быть 3–20');
+  }
 
   const grid = [];
   const randomWidth = symmetricH ? Math.floor((width + 1) / 2) : width;
@@ -211,6 +218,7 @@ function generateAndRender() {
 
   try {
     const grid = generatePattern(s.width, s.height, s.symmetricH, s.symmetricV);
+    console.log(grid);
     activateTab('pattern');
     renderScheme(grid);
     renderExamples(grid);
@@ -234,7 +242,7 @@ settingsForm.addEventListener('submit', (e) => {
 
   const settings = readSettingsFromInputs();
 
-  if (settings.width  < 3 || settings.width  > 20) {
+  if (settings.width < 3 || settings.width > 20) {
     settingsError.textContent = 'Петель должно быть 3–20';
     settingsError.hidden = false;
     return;

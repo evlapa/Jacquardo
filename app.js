@@ -287,7 +287,7 @@ const FAVORITES_LIMIT = 20;
 
 // Сохранить текущий узор
 async function saveCurrentPattern() {
-  
+
   const favoritesError = document.getElementById('favorites-error');
   favoritesError.hidden = true;
 
@@ -393,11 +393,18 @@ async function loadFavorites() {
 
     if (items.length === 0) {
       list.innerHTML = '<p class="favorites-empty">Пока ничего не сохранено</p>';
+      const counter = document.getElementById('favorites-count');
+      if (counter) counter.textContent = '(0)';
       return;
     }
 
     list.innerHTML = '';
     items.forEach(item => list.appendChild(createFavoriteItem(item)));
+
+    // Обновляем счётчик на кнопке
+    const counter = document.getElementById('favorites-count');
+    if (counter) counter.textContent = `(${items.length})`;
+
   } catch (err) {
     favoritesError.textContent = 'Ошибка загрузки: ' + err.message;
     favoritesError.hidden = false;
@@ -464,6 +471,7 @@ function loadFavorite(item) {
   activateTab('pattern');
   renderScheme(grid);
   renderExamples(grid);
+  favoritesDialog.close();
 }
 
 // Удалить из избранного
@@ -483,3 +491,14 @@ document.getElementById('save-pattern').addEventListener('click', saveCurrentPat
 
 // Загрузка фаворитов
 loadFavorites();
+
+const favoritesDialog = document.getElementById('favorites-dialog');
+
+document.getElementById('open-favorites').addEventListener('click', async () => {
+  await loadFavorites();          // обновить список перед показом
+  favoritesDialog.showModal();
+});
+
+document.getElementById('close-favorites').addEventListener('click', () => {
+  favoritesDialog.close();
+});

@@ -109,24 +109,9 @@ function renderScheme(grid) {
   const container = document.getElementById('scheme');
   container.innerHTML = '';
 
-  const rect = container.getBoundingClientRect();
-  const availableHeight = window.innerHeight - rect.top - 32;
-  const availableWidth = container.clientWidth || (window.innerWidth - 48);
-
-  const rows = grid.length;
-  const cols = grid[0].length + 1; // +1 — колонка номеров рядов
-
-  // Размер клетки: минимум из доступного по высоте и по ширине
-  const cellByHeight = Math.floor(availableHeight / rows);
-  const cellByWidth = Math.floor(availableWidth / cols);
-  const cellPx = Math.max(8, Math.min(cellByHeight, cellByWidth), 20);
-
-  // Переводим в em (1em = 16px по умолчанию)
+  const isMobile = window.innerWidth < 600;
+  const cellPx = isMobile ? 10 : 20;
   const cellEm = (cellPx / 16).toFixed(3);
-
-  const table = document.createElement('table');
-  table.className = 'scheme-table';
-  table.style.setProperty('--scheme-cell-size', cellEm + 'em');
 
   const symbols = ['', '●'];
   const height = grid.length;

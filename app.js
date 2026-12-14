@@ -510,3 +510,23 @@ document.getElementById('open-favorites').addEventListener('click', async () => 
 document.getElementById('close-favorites').addEventListener('click', () => {
   favoritesDialog.close();
 });
+
+function showPersistentBanner() {
+  if (typeof vkBridge === 'undefined') return;
+
+  vkBridge.send('VKWebAppShowBannerAd', {
+    banner_location: 'bottom',
+    layout_type: 'resize'   // экран приложения станет меньше на высоту баннера
+  })
+    .then((data) => {
+      if (data.result) {
+        console.log('Баннер закреплён внизу, высота:', data.banner_height);
+      }
+    })
+    .catch((error) => {
+      console.log('Ошибка баннера:', error);
+    });
+}
+
+// Вызываем один раз при загрузке приложения
+showPersistentBanner();

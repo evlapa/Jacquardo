@@ -106,12 +106,13 @@ function writeSettingsToInputs(settings) {
 
 // --- Схема ---
 function renderScheme(grid) {
-  const container = document.getElementById('scheme');
-  container.innerHTML = '';
-
   const isMobile = window.innerWidth < 600;
   const cellPx = isMobile ? 10 : 20;
   const cellEm = (cellPx / 16).toFixed(3);
+
+  const table = document.createElement('table');
+  table.className = 'scheme-table';
+  table.style.setProperty('--scheme-cell-size', cellEm + 'em');
 
   const symbols = ['', '●'];
   const height = grid.length;

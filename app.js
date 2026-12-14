@@ -106,6 +106,9 @@ function writeSettingsToInputs(settings) {
 
 // --- Схема ---
 function renderScheme(grid) {
+  const container = document.getElementById('scheme');
+  container.innerHTML = '';
+
   const isMobile = window.innerWidth < 600;
   const cellPx = isMobile ? 10 : 20;
   const cellEm = (cellPx / 16).toFixed(3);

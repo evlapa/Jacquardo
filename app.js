@@ -110,7 +110,15 @@ function renderScheme(grid) {
   container.innerHTML = '';
 
   const isMobile = window.innerWidth < 600;
-  const cellPx = isMobile ? 10 : 20;
+
+  // Доступная ширина контейнера
+  const availableWidth = container.clientWidth || (window.innerWidth - 32);
+  // Колонка номеров ~36px, остальное — на клетки
+  const maxCellByWidth = Math.floor((availableWidth - 36) / grid[0].length);
+
+  const cellPx = isMobile
+    ? Math.min(12, maxCellByWidth)   // мобильные: не больше 12px
+    : Math.min(20, maxCellByWidth);  // десктоп: не больше 20px
   const cellEm = (cellPx / 16).toFixed(3);
 
   const table = document.createElement('table');

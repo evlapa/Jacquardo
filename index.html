@@ -4,13 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Генератор жаккардовых узоров</title>
+  <title>Жаккардо | генератор жаккардовых узоров</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <main class="app">
-        <header class="app-header">
+    <header class="app-header">
       <img src="icon.jpeg" alt="Жаккардо" class="app-icon">
       <div class="app-title">
         <h1>Жаккардо</h1>
@@ -42,7 +42,7 @@
     <dialog id="favorites-dialog" class="settings-dialog">
       <div class="favorites-header">
         <h2>Избранное</h2>
-        <button type="button" id="close-favorites" class="btn btn-secondary btn-small">Закрыть</button>
+        <button type="button" id="close-favorites" class="favorite-close" aria-label="Закрыть">✕</button>
       </div>
       <p id="favorites-error" class="error" hidden></p>
       <div id="favorites-list" class="favorites-list"></div>

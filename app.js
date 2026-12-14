@@ -118,6 +118,8 @@ function renderScheme(grid) {
   const table = document.createElement('table');
   table.className = 'scheme-table';
 
+  table.style.setProperty('--scheme-cell-size', cellSize + 'px');
+
   const symbols = ['', '●'];
   const height = grid.length;
 
@@ -285,6 +287,7 @@ const FAVORITES_LIMIT = 20;
 
 // Сохранить текущий узор
 async function saveCurrentPattern() {
+  
   const favoritesError = document.getElementById('favorites-error');
   favoritesError.hidden = true;
 

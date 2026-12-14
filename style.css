@@ -17,6 +17,12 @@ body {
   min-height: 100dvh;
 }
 
+h1,
+h2 {
+  margin: 0;
+  padding: 0;
+}
+
 .app {
   max-width: 720px;
   margin: 0 auto;
@@ -101,7 +107,8 @@ h3 {
 
 .scheme-table td {
   width: clamp(14px, 3.5vw, 28px);
-  height: var(--scheme-cell-size, 24px); /* будет задано из JS */
+  height: var(--scheme-cell-size, 24px);
+  /* будет задано из JS */
   min-width: 0;
   text-align: center;
   vertical-align: middle;
@@ -152,7 +159,8 @@ h3 {
   width: var(--cell-size, 12px);
   height: var(--cell-size, 12px);
   padding: 0;
-  border: 1px solid rgba(0, 0, 0, 0.06); /* едва заметная сетка */
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  /* едва заметная сетка */
   line-height: 0;
   box-sizing: border-box;
 }

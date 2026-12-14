@@ -285,19 +285,9 @@ const FAVORITES_LIMIT = 20;
 
 // Сохранить текущий узор
 async function saveCurrentPattern() {
-  const currentSerialized = serializeGrid(currentGrid);
-
-  for (const item of existingItems) {
-    if (item.g === currentSerialized) {
-      favoritesError.textContent = 'Этот узор уже сохранён в избранном';
-      favoritesError.hidden = false;
-      return;  // не тратим ключ
-    }
-  }
   const favoritesError = document.getElementById('favorites-error');
   favoritesError.hidden = true;
 
-  // Проверяем, что есть текущая схема
   if (!currentGrid) {
     favoritesError.textContent = 'Сначала создайте узор';
     favoritesError.hidden = false;
@@ -305,29 +295,44 @@ async function saveCurrentPattern() {
   }
 
   try {
-    // Получаем список ключей
+    // 1. Получаем список ключей
     const keysResp = await vkBridge.send('VKWebAppStorageGetKeys', {
       count: 1000,
       offset: 0,
     });
-    const allKeys = keysResp.keys || [];
+    const allKeys = (keysResp.keys || []).filter(k => k.startsWith(FAVORITES_KEY_PREFIX));
 
-    // Получаем значения, чтобы отфильтровать удалённые (пустые)
-    const valuesResp = await vkBridge.send('VKWebAppStorageGet', {
-      keys: allKeys,
-    });
-    const aliveKeys = (valuesResp.keys || [])
-      .filter(item => item.value && item.value.length > 0)
-      .map(item => item.key);
+    // 2. Получаем значения, чтобы найти дубли и свободные слоты
+    let existingItems = [];
+    if (allKeys.length > 0) {
+      const valuesResp = await vkBridge.send('VKWebAppStorageGet', { keys: allKeys });
+      existingItems = (valuesResp.keys || [])
+        .filter(item => item.value && item.value.length > 0)
+        .map(item => {
+          try { return { key: item.key, ...JSON.parse(item.value) }; }
+          catch { return null; }
+        })
+        .filter(Boolean);
+    }
 
-    if (aliveKeys.length >= FAVORITES_LIMIT) {
+    // 3. Проверка на дубль
+    const currentSerialized = serializeGrid(currentGrid);
+    const duplicate = existingItems.find(item => item.g === currentSerialized);
+    if (duplicate) {
+      favoritesError.textContent = 'Этот узор уже сохранён в избранном';
+      favoritesError.hidden = false;
+      return;
+    }
+
+    // 4. Проверка лимита
+    if (existingItems.length >= FAVORITES_LIMIT) {
       favoritesError.textContent =
         `Достигнут лимит избранного (${FAVORITES_LIMIT}). Удалите одну схему, чтобы сохранить новую.`;
       favoritesError.hidden = false;
       return;
     }
 
-    // Формируем ключ и значение
+    // 5. Сохраняем
     const ts = Date.now();
     const key = FAVORITES_KEY_PREFIX + ts;
     const settings = readSettingsFromInputs();
@@ -336,7 +341,7 @@ async function saveCurrentPattern() {
       h: currentGrid.length,
       sh: settings.symmetricH,
       sv: settings.symmetricV,
-      g: serializeGrid(currentGrid),
+      g: currentSerialized,
       ts,
     };
 
@@ -344,10 +349,6 @@ async function saveCurrentPattern() {
       key,
       value: JSON.stringify(payload),
     });
-
-    // После await vkBridge.send('VKWebAppStorageSet', { key, value });
-    const check = await vkBridge.send('VKWebAppStorageGet', { keys: [key] });
-    console.log('Проверка сохранения:', check.keys[0].value === JSON.stringify(payload) ? '✅ OK' : '❌ Не совпало');
 
     await loadFavorites();
   } catch (err) {

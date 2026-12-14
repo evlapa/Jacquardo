@@ -154,9 +154,8 @@ h3 {
 }
 
 .scheme-table td {
-  width: clamp(14px, 3.5vw, 28px);
-  height: var(--scheme-cell-size, 24px);
-  /* будет задано из JS */
+  width: var(--scheme-cell-size, 1.5em);
+  height: var(--scheme-cell-size, 1.5em);
   min-width: 0;
   text-align: center;
   vertical-align: middle;

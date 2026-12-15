@@ -126,7 +126,7 @@ function updateCombinationsInfo() {
 
   const el = document.getElementById('combinations-info');
   if (el) {
-    el.textContent = `Возможных узоров: 2^${exp} (${formatted})`;
+    el.textContent = `Возможных узоров: ${formatted}`;
   }
 }
 

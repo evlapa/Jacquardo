@@ -97,6 +97,39 @@ function readSettingsFromInputs() {
   };
 }
 
+function countCombinations(settings) {
+  const { width, height, symmetricH, symmetricV } = settings;
+  const freeW = symmetricH ? Math.floor((width + 1) / 2) : width;
+  const freeH = symmetricV ? Math.floor((height + 1) / 2) : height;
+  return freeW * freeH;  // возвращаем показатель степени
+}
+
+function formatCombinations(exp) {
+  const num = Math.pow(2, exp);
+
+  if (num < 1e6) {
+    return num.toLocaleString('ru-RU');  // точное число
+  }
+  if (num < 1e9) {
+    return '≈ ' + (num / 1e6).toFixed(1).replace('.', ',') + ' млн';
+  }
+  if (num < 1e12) {
+    return '≈ ' + (num / 1e9).toFixed(1).replace('.', ',') + ' млрд';
+  }
+  return 'больше триллиона';
+}
+
+function updateCombinationsInfo() {
+  const s = readSettingsFromInputs();
+  const exp = countCombinations(s);
+  const formatted = formatCombinations(exp);
+
+  const el = document.getElementById('combinations-info');
+  if (el) {
+    el.textContent = `Возможных узоров: 2^${exp} (${formatted})`;
+  }
+}
+
 function writeSettingsToInputs(settings) {
   document.getElementById('width').value = settings.width;
   document.getElementById('height').value = settings.height;
@@ -266,6 +299,7 @@ document.getElementById('generate').addEventListener('click', generateAndRender)
 document.getElementById('open-settings').addEventListener('click', () => {
   settingsError.hidden = true;
   settingsDialog.showModal();
+  updateCombinationsInfo();   // ← показать актуальное число
 });
 
 // Сохранение настроек по «Готово»
@@ -550,3 +584,8 @@ function showPersistentBanner() {
 
 // Вызываем один раз при загрузке приложения
 showPersistentBanner();
+
+document.querySelectorAll('#settings-dialog input').forEach(el => {
+  el.addEventListener('input', updateCombinationsInfo);
+  el.addEventListener('change', updateCombinationsInfo);
+});

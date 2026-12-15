@@ -446,3 +446,9 @@ h3 {
   color: #c0392b;
   font-weight: 700;
 }
+
+.combinations-info {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: #6b6b6b;
+}

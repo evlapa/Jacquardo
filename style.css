@@ -432,3 +432,17 @@ h3 {
 .favorite-close:active {
   background: #e8e2d8;
 }
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#favorites-count.warning {
+  color: #d4a017;
+}
+
+#favorites-count.danger {
+  color: #c0392b;
+  font-weight: 700;
+}

@@ -186,7 +186,7 @@ function renderColorGrid(container, grid, cellPx) {
   table.className = 'color-table';
   table.style.setProperty('--cell-size', cellPx + 'px');
 
-   grid.forEach((row) => {
+  grid.forEach((row) => {
     const tr = document.createElement('tr');
     [...row].reverse().forEach((colorIndex) => {
       const td = document.createElement('td');
@@ -250,6 +250,10 @@ function generateAndRender() {
     activateTab('pattern');
     renderScheme(grid);
     renderExamples(grid);
+    // Обновить состояние кнопки «Сохранить» (появился узор)
+    const counter = document.getElementById('favorites-count');
+    const count = counter ? parseInt(counter.textContent.replace(/[^\d]/g, ''), 10) || 0 : 0;
+    updateSaveButtonState(count);
   } catch (err) {
     mainError.textContent = err.message;
     mainError.hidden = false;
@@ -399,11 +403,14 @@ async function loadFavorites() {
       list.innerHTML = '<p class="favorites-empty">Пока ничего не сохранено</p>';
       const counter = document.getElementById('favorites-count');
       if (counter) counter.textContent = '(0)';
+      updateSaveButtonState(0);
       return;
     }
 
     list.innerHTML = '';
     items.forEach(item => list.appendChild(createFavoriteItem(item)));
+
+    updateSaveButtonState(items.length);
 
     // Обновляем счётчик на кнопке
     const counter = document.getElementById('favorites-count');
@@ -412,6 +419,23 @@ async function loadFavorites() {
   } catch (err) {
     favoritesError.textContent = 'Ошибка загрузки: ' + err.message;
     favoritesError.hidden = false;
+  }
+}
+
+function updateSaveButtonState(favoritesCount) {
+  const btn = document.getElementById('save-pattern');
+  const counter = document.getElementById('favorites-count');
+  if (!btn) return;
+
+  const limitReached = favoritesCount >= FAVORITES_LIMIT;
+  const noGrid = !currentGrid;
+
+  btn.disabled = limitReached || noGrid;
+
+  if (counter) {
+    counter.textContent = `(${favoritesCount})`;
+    counter.classList.toggle('warning', favoritesCount >= 15 && favoritesCount < FAVORITES_LIMIT);
+    counter.classList.toggle('danger', favoritesCount >= FAVORITES_LIMIT);
   }
 }
 

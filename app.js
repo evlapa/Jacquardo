@@ -131,14 +131,15 @@ function renderScheme(grid) {
   grid.forEach((row, r) => {
     const tr = document.createElement('tr');
 
-    row.forEach((colorIndex) => {
+    // Разворачиваем строку, чтобы схема читалась справа налево
+    [...row].reverse().forEach((colorIndex) => {
       const td = document.createElement('td');
       td.textContent = symbols[colorIndex] ?? '';
       tr.appendChild(td);
     });
 
-    // Номер ряда: снизу вверх, только нечётные
-    const rowNumber = height - r;  // верхняя строка = height, нижняя = 1
+    // Номер ряда — как раньше, справа
+    const rowNumber = height - r;
     const numTd = document.createElement('td');
     numTd.className = 'row-number';
     numTd.textContent = (rowNumber % 2 === 1) ? rowNumber : '';
@@ -185,18 +186,16 @@ function renderColorGrid(container, grid, cellPx) {
   table.className = 'color-table';
   table.style.setProperty('--cell-size', cellPx + 'px');
 
-  grid.forEach((row) => {
+   grid.forEach((row) => {
     const tr = document.createElement('tr');
-    row.forEach((colorIndex) => {
+    [...row].reverse().forEach((colorIndex) => {
       const td = document.createElement('td');
       const color = colorIndex === 0 ? COLOR_BASE : COLOR_JACQUARD;
 
       if (useSvg) {
-        // Фон не красим — только цвет галки
         td.style.color = color;
         td.innerHTML = STITCH_SVG;
       } else {
-        // Мелкие клетки — заливка цветом (галки не читаются)
         td.style.background = color;
       }
       tr.appendChild(td);

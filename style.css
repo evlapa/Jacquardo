@@ -141,7 +141,7 @@ h3 {
 /* Схема */
 .scheme {
   width: 100%;
-  overflow: hidden;
+  /* overflow-x: hidden; */
   display: flex;
   justify-content: center;
 }

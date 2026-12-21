@@ -143,15 +143,7 @@ function renderScheme(grid) {
   container.innerHTML = '';
 
   const isMobile = window.innerWidth < 600;
-
-  // Доступная ширина контейнера
-  const availableWidth = container.clientWidth || (window.innerWidth - 32);
-  // Колонка номеров ~36px, остальное — на клетки
-  const maxCellByWidth = Math.floor((availableWidth - 36) / grid[0].length);
-
-  const cellPx = isMobile
-    ? Math.min(12, maxCellByWidth)   // мобильные: не больше 12px
-    : Math.min(20, maxCellByWidth);  // десктоп: не больше 20px
+  const cellPx = isMobile ? 10 : 20;
   const cellEm = (cellPx / 16).toFixed(3);
 
   const table = document.createElement('table');
@@ -163,26 +155,95 @@ function renderScheme(grid) {
 
   grid.forEach((row, r) => {
     const tr = document.createElement('tr');
-
-    // Разворачиваем строку, чтобы схема читалась справа налево
     [...row].reverse().forEach((colorIndex) => {
       const td = document.createElement('td');
       td.textContent = symbols[colorIndex] ?? '';
       tr.appendChild(td);
     });
-
-    // Номер ряда — как раньше, справа
     const rowNumber = height - r;
     const numTd = document.createElement('td');
     numTd.className = 'row-number';
     numTd.textContent = (rowNumber % 2 === 1) ? rowNumber : '';
     tr.appendChild(numTd);
-
     table.appendChild(tr);
   });
 
   container.appendChild(table);
 }
+
+function renderSchemeLazy(grid) {
+  const container = document.getElementById('scheme-lazy');
+  container.innerHTML = '';
+
+  const isMobile = window.innerWidth < 600;
+  const cellPx = isMobile ? 10 : 20;
+  const cellEm = (cellPx / 16).toFixed(3);
+
+  const table = document.createElement('table');
+  table.className = 'scheme-table';
+  table.style.setProperty('--scheme-cell-size', cellEm + 'em');
+
+  const SYMBOL_EMPTY = '';
+  const SYMBOL_DOT = '●';
+  const SYMBOL_SLIP = 'U';  // снятая петля
+
+  const height = grid.length;
+
+  grid.forEach((row, r) => {
+    const reversedRow = [...row].reverse();
+    const pairNumber = height - r;  // номер пары снизу вверх: 1, 2, 3...
+
+    // Верхняя строка пары — «ряд цвета 2»: цвет 2 вяжется (●), цвет 1 снимается (U)
+    const trTop = document.createElement('tr');
+    reversedRow.forEach(colorIndex => {
+      const td = document.createElement('td');
+      td.textContent = colorIndex === 0 ? SYMBOL_SLIP : SYMBOL_DOT;
+      trTop.appendChild(td);
+    });
+    const numTop = document.createElement('td');
+    numTop.className = 'row-number';
+    numTop.textContent = `${pairNumber}-2`;
+    trTop.appendChild(numTop);
+    table.appendChild(trTop);
+
+    // Нижняя строка пары — «ряд цвета 1»: цвет 1 вяжется (пусто), цвет 2 снимается (U)
+    const trBottom = document.createElement('tr');
+    reversedRow.forEach(colorIndex => {
+      const td = document.createElement('td');
+      td.textContent = colorIndex === 0 ? SYMBOL_EMPTY : SYMBOL_SLIP;
+      trBottom.appendChild(td);
+    });
+    const numBottom = document.createElement('td');
+    numBottom.className = 'row-number';
+    numBottom.textContent = `${pairNumber}-1`;
+    trBottom.appendChild(numBottom);
+    table.appendChild(trBottom);
+  });
+
+  container.appendChild(table);
+}
+
+function fitSchemeToViewport(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  // Сбрасываем ограничения, чтобы измерить реальную высоту
+  container.style.maxHeight = '';
+  container.style.overflowY = '';
+
+  const rect = container.getBoundingClientRect();
+  const availableHeight = window.innerHeight - rect.top - 32;
+
+  // Если таблица выше доступной области — включаем прокрутку
+  if (container.scrollHeight > availableHeight) {
+    container.style.maxHeight = availableHeight + 'px';
+    container.style.overflowY = 'auto';
+    // Прокручиваем вниз, чтобы был виден низ схемы
+    container.scrollTop = container.scrollHeight;
+  }
+
+}
+
 // --- Компоновка примеров ---
 function tile(grid, mode, repeatsX, repeatsY) {
   const h = grid.length;
@@ -267,6 +328,10 @@ function activateTab(name) {
   document.querySelectorAll('.tab-panel').forEach(panel => {
     panel.classList.toggle('active', panel.id === 'tab-' + name);
   });
+
+  // После показа таба — подогнать схему под экран
+  if (name === 'scheme') fitSchemeToViewport('scheme');
+  if (name === 'lazy') fitSchemeToViewport('scheme-lazy');
 }
 
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -279,10 +344,14 @@ function generateAndRender() {
 
   try {
     const grid = generatePattern(s.width, s.height, s.symmetricH, s.symmetricV);
-    currentGrid = grid;              // ← запоминаем
+    currentGrid = grid;
     activateTab('pattern');
     renderScheme(grid);
+    renderSchemeLazy(grid);
     renderExamples(grid);
+    // Подогнать схемы под экран (скролл только если не влезает)
+    fitSchemeToViewport('scheme');
+    fitSchemeToViewport('scheme-lazy');
     // Обновить состояние кнопки «Сохранить» (появился узор)
     const counter = document.getElementById('favorites-count');
     const count = counter ? parseInt(counter.textContent.replace(/[^\d]/g, ''), 10) || 0 : 0;
@@ -532,7 +601,10 @@ function loadFavorite(item) {
   currentGrid = grid;
   activateTab('pattern');
   renderScheme(grid);
+  renderSchemeLazy(grid);
   renderExamples(grid);
+  fitSchemeToViewport('scheme');
+  fitSchemeToViewport('scheme-lazy');
   favoritesDialog.close();
 }
 

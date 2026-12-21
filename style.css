@@ -291,7 +291,7 @@ h3 {
   display: flex;
   gap: 4px;
   margin-bottom: 12px;
-  background: #e8e2d8;
+  background: #d8d0c4;
   padding: 4px;
   border-radius: 10px;
 }
@@ -301,7 +301,7 @@ h3 {
   padding: 10px 12px;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #F0F0F0;
+  color: #5a5a5a;
   background: transparent;
   border: none;
   border-radius: 8px;

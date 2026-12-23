@@ -154,6 +154,7 @@ h3 {
 }
 
 .scheme-table td {
+  position: relative;
   width: var(--scheme-cell-size, 1.5em);
   height: var(--scheme-cell-size, 1.5em);
   min-width: 0;
@@ -495,4 +496,28 @@ h3 {
   /* было 0.6rem, стало крупнее */
   color: #3b6ea5;
   line-height: 1;
+}
+
+.scheme-table td sup {
+  position: absolute;
+  top: -3px;
+  right: 0px;
+  font-size: 0.7em;
+  color: #3b6ea5;
+  line-height: 1;
+}
+
+.legend-vertical {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+}
+
+.legend-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
 }

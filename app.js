@@ -183,44 +183,143 @@ function renderSchemeLazy(grid) {
   table.className = 'scheme-table';
   table.style.setProperty('--scheme-cell-size', cellEm + 'em');
 
-  const SYMBOL_EMPTY = '';
-  const SYMBOL_DOT = '●';
-  const SYMBOL_SLIP = 'U';  // снятая петля
-
+  const rows = buildLazyScheme(grid);
   const height = grid.length;
 
-  grid.forEach((row, r) => {
-    const reversedRow = [...row].reverse();
-    const pairNumber = height - r;  // номер пары снизу вверх: 1, 2, 3...
+  rows.forEach((row, i) => {
+    const tr = document.createElement('tr');
 
-    // Верхняя строка пары — «ряд цвета 2»: цвет 2 вяжется (●), цвет 1 снимается (U)
-    const trTop = document.createElement('tr');
-    reversedRow.forEach(colorIndex => {
+    row.forEach(cell => {
       const td = document.createElement('td');
-      td.textContent = colorIndex === 0 ? SYMBOL_SLIP : SYMBOL_DOT;
-      trTop.appendChild(td);
+      td.textContent = cell.symbol;
+      if (cell.plus) {
+        const sup = document.createElement('sup');
+        sup.textContent = '+';
+        td.appendChild(sup);
+      }
+      if (cell.minus) {
+        const sup = document.createElement('sup');
+        sup.textContent = '-';
+        td.appendChild(sup);
+      }
+      tr.appendChild(td);
     });
-    const numTop = document.createElement('td');
-    numTop.className = 'row-number';
-    numTop.textContent = `${pairNumber}-2`;
-    trTop.appendChild(numTop);
-    table.appendChild(trTop);
 
-    // Нижняя строка пары — «ряд цвета 1»: цвет 1 вяжется (пусто), цвет 2 снимается (U)
-    const trBottom = document.createElement('tr');
-    reversedRow.forEach(colorIndex => {
-      const td = document.createElement('td');
-      td.textContent = colorIndex === 0 ? SYMBOL_EMPTY : SYMBOL_SLIP;
-      trBottom.appendChild(td);
-    });
-    const numBottom = document.createElement('td');
-    numBottom.className = 'row-number';
-    numBottom.textContent = `${pairNumber}-1`;
-    trBottom.appendChild(numBottom);
-    table.appendChild(trBottom);
+    // Номер ряда: для ленивой схемы — пары 1-1, 1-2, 2-1, 2-2...
+    // rows идут сверху вниз, пары нумеруются снизу вверх.
+    // i = 0 — верхняя строка верхней пары; i = 1 — нижняя строка верхней пары.
+    // Пара для строки i: pairIndex = height - Math.floor(i / 2) - 1? 
+    // Проще: пара = height - Math.floor(i / 2), подстрока = (i % 2 === 0) ? '2' : '1'.
+    const pairNumber = height - Math.floor(i / 2);
+    const sub = (i % 2 === 0) ? '2' : '1';
+
+    const numTd = document.createElement('td');
+    numTd.className = 'row-number';
+    numTd.textContent = `${pairNumber}-${sub}`;
+    tr.appendChild(numTd);
+
+    table.appendChild(tr);
   });
 
   container.appendChild(table);
+}
+
+/**
+ * Строит ленивую схему из grid.
+ * Возвращает массив строк (сверху вниз), каждая строка — массив объектов:
+ *   { symbol: 'U' | '○' | '●' | '', plus: bool, minus: bool }
+ * Строки идут парами: верхняя — цвет 2, нижняя — цвет 1.
+ */
+function buildLazyScheme(grid) {
+  const SYMBOL_EMPTY = '○';   // цвет 1, провязана
+  const SYMBOL_DOT = '●';   // цвет 2, провязана
+  const SYMBOL_SLIP = 'U';   // снята
+
+  const height = grid.length;
+  const width = grid[0].length;
+
+  // Сначала строим «сырые» строки пар (без + и -)
+  // Каждая строка — массив { symbol, plus, minus }
+  const rows = [];  // сверху вниз
+
+  for (let r = 0; r < height; r++) {
+    const row = grid[r];
+    const reversedRow = [...row].reverse();
+
+    // Верхняя строка пары — ряд цвета 2
+    const topRow = reversedRow.map(c => ({
+      symbol: c === 0 ? SYMBOL_SLIP : SYMBOL_DOT,
+      plus: false,
+      minus: false,
+    }));
+
+    // Нижняя строка пары — ряд цвета 1
+    const bottomRow = reversedRow.map(c => ({
+      symbol: c === 0 ? SYMBOL_EMPTY : SYMBOL_SLIP,
+      plus: false,
+      minus: false,
+    }));
+
+    rows.push(topRow);
+    rows.push(bottomRow);
+  }
+
+  // Теперь расставляем + в каждой строке (серии U длиной >= 3)
+  // Расставляем + в каждой строке (серии U длиной >= 3)
+  // Чётность пары: pairNumber = height - Math.floor(i / 2)
+  // Нечётная пара — читается справа налево → + от конца серии с шагом 3 назад
+  // Чётная пара — читается слева направо → + от начала серии с шагом 3 вперёд
+  rows.forEach((row, i) => {
+    const pairNumber = height - Math.floor(i / 2);
+    const isOddPair = (pairNumber % 2 === 1);
+
+    let runStart = -1;
+    for (let j = 0; j <= row.length; j++) {
+      const isSlip = j < row.length && row[j].symbol === SYMBOL_SLIP;
+      if (isSlip && runStart === -1) {
+        runStart = j;
+      } else if (!isSlip && runStart !== -1) {
+        const runLen = j - runStart;
+        if (runLen >= 3) {
+          if (isOddPair) {
+            // Нечётная пара: + от конца серии с шагом 3 назад
+            // j — индекс после последней U; последняя U — j-1
+            // Третья с конца — j-3, шестая с конца — j-6, ...
+            for (let k = j - 3; k >= runStart; k -= 3) {
+              row[k].plus = true;
+            }
+          } else {
+            // Чётная пара: + от начала серии с шагом 3 вперёд
+            for (let k = runStart + 2; k < j; k += 3) {
+              row[k].plus = true;
+            }
+          }
+        }
+        runStart = -1;
+      }
+    }
+  });
+
+  // Расставляем - над каждой +, поднимаясь вверх по столбцу,
+  // пока не найдём провязанную петлю (○ или ●).
+  // Если над + стоит U — пропускаем и идём выше.
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    for (let c = 0; c < row.length; c++) {
+      if (!row[c].plus) continue;
+
+      for (let j = i - 1; j >= 0; j--) {
+        const above = rows[j][c];
+        if (above.symbol === SYMBOL_EMPTY || above.symbol === SYMBOL_DOT) {
+          above.minus = true;
+          break;
+        }
+        // Если above.symbol === SYMBOL_SLIP — идём выше
+      }
+    }
+  }
+
+  return rows;
 }
 
 function fitSchemeToViewport(containerId) {

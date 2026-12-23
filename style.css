@@ -488,9 +488,11 @@ h3 {
 
 .legend-cell sup {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  font-size: 0.6rem;
+  top: -3px;
+  right: 1px;
+  /* было -2px, стало 1px — левее */
+  font-size: 0.75rem;
+  /* было 0.6rem, стало крупнее */
   color: #3b6ea5;
   line-height: 1;
 }

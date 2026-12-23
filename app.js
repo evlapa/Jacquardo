@@ -760,3 +760,13 @@ document.querySelectorAll('#settings-dialog input').forEach(el => {
   el.addEventListener('input', updateCombinationsInfo);
   el.addEventListener('change', updateCombinationsInfo);
 });
+
+const legendDialog = document.getElementById('legend-dialog');
+
+document.getElementById('open-legend').addEventListener('click', () => {
+  legendDialog.showModal();
+});
+
+document.getElementById('close-legend').addEventListener('click', () => {
+  legendDialog.close();
+});

@@ -63,6 +63,30 @@
       <div id="favorites-list" class="favorites-list"></div>
     </dialog>
 
+    <dialog id="legend-dialog" class="settings-dialog">
+      <div class="favorites-header">
+        <h2>Условные обозначения</h2>
+        <button type="button" id="close-legend" class="favorite-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="legend legend-vertical">
+        <span class="legend-item"><span class="legend-cell">○</span> цвет 1, провязана</span>
+        <span class="legend-item"><span class="legend-cell">●</span> цвет 2, провязана</span>
+        <span class="legend-item"><span class="legend-cell">U</span> снять изнаночной (в лицевом ряду нить за работой, в
+          изнаночном — перед работой)</span>
+        <span class="legend-item"><span class="legend-cell">U<sup>+</sup></span> снять с накидом</span>
+        <span class="legend-item"><span class="legend-cell">U<sup>(+)</sup></span> снять с накидом, <b>начиная со 2-го
+            раппорта</b></span>
+        <span class="legend-item"><span class="legend-cell">○<sup>-</sup></span> провязать петлю с накидом цветом
+          1</span>
+        <span class="legend-item"><span class="legend-cell">○<sup>(-)</sup></span><span>провязать петлю с накидом цветом 1,
+          <b>начиная со 2-го раппорта</b></span></span>
+        <span class="legend-item"><span class="legend-cell">●<sup>-</sup></span> <span>провязать петлю с накидом цветом
+          2</span></span>
+        <span class="legend-item"><span class="legend-cell">●<sup>(-)</sup></span> <span>провязать петлю с накидом цветом 2,
+          <b>начиная со 2-го раппорта</b></span></span>
+      </div>
+    </dialog>
+
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="pattern">Узор</button>
       <button type="button" class="tab-btn" data-tab="scheme">Схема (обычный жаккард)</button>
@@ -84,13 +108,8 @@
     </section>
 
     <section id="tab-lazy" class="tab-panel">
-      <div class="legend">
-        <span class="legend-item"><span class="legend-cell">○</span> цвет 1</span>
-        <span class="legend-item"><span class="legend-cell">●</span> цвет 2</span>
-        <span class="legend-item"><span class="legend-cell">U</span> снять изнаночной (в лицевом ряду нить за работой, в изнаночном - перед работой)</span>
-        <span class="legend-item"><span class="legend-cell">U<sup>+</sup></span> снять с накидом</span>
-        <span class="legend-item"><span class="legend-cell">○<sup>-</sup></span> провязать петлю с накидом цветом 1</span>
-        <span class="legend-item"><span class="legend-cell">●<sup>-</sup></span> провязать петлю с накидом цветом 2</span>
+      <div class="legend-bar">
+        <button type="button" id="open-legend" class="btn btn-secondary btn-small">Условные обозначения</button>
       </div>
       <div id="scheme-lazy" class="scheme"></div>
     </section>

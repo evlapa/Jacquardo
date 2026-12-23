@@ -516,6 +516,19 @@ h3 {
   background: transparent;
 }
 
+/* Увеличенные клетки для легенды в модалке */
+.legend-vertical .legend-cell {
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+}
+
+.legend-vertical .legend-cell sup {
+  top: 0px;
+  right: 0px;
+  font-size: 0.7rem;
+}
+
 .legend-bar {
   display: flex;
   justify-content: flex-end;

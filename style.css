@@ -141,12 +141,13 @@ h3 {
 /* Схема */
 .scheme {
   width: 100%;
-  /* overflow-x: hidden; */
-  display: flex;
-  justify-content: center;
+  display: block;
+  overflow-x: auto;
+  overflow-y: auto;
 }
 
 .scheme-table {
+  margin: 0 auto;
   border-collapse: collapse;
   background: #fff;
   table-layout: fixed;
@@ -537,9 +538,9 @@ h3 {
 
 .row-counter {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
+  align-items: center;
   margin-top: 12px;
   padding: 8px 12px;
   background: #fff;
@@ -557,16 +558,25 @@ h3 {
   min-width: 0;
 }
 
+#row-counter-text {
+  font-size: 16px;
+  font-weight: 600;
+}
+
 .row-counter-actions {
   display: flex;
-  gap: 4px;
+  justify-content: space-between;  /* ← кнопки по краям */
+  width: 100%;                     /* ← на всю ширину родителя */
+  gap: 12px;                       /* ← минимальный зазор, если сблизятся */
   flex-shrink: 0;
 }
 
 .row-counter-actions .btn {
   flex: none;
-  padding: 6px 10px;
-  font-size: 0.9rem;
+  padding: 8px 14px;   /* было 6px 10px — кнопки крупнее */
+  font-size: 1rem;     /* было 0.9rem — символы крупнее */
+  min-width: 44px;     /* минимальная ширина для удобного тапа (рекомендация Apple/Google — 44px) */
+  min-height: 44px;    /* минимальная высота */
 }
 
 .scheme-table tr.active-row td {

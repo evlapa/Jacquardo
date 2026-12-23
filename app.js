@@ -147,8 +147,7 @@ function renderScheme(grid) {
   const container = document.getElementById('scheme');
   container.innerHTML = '';
 
-  const isMobile = window.innerWidth < 600;
-  const cellPx = isMobile ? 10 : 20;
+  const cellPx = 20;
   const cellEm = (cellPx / 16).toFixed(3);
 
   const table = document.createElement('table');
@@ -182,8 +181,7 @@ function renderSchemeLazy(grid) {
   const container = document.getElementById('scheme-lazy');
   container.innerHTML = '';
 
-  const isMobile = window.innerWidth < 600;
-  const cellPx = isMobile ? 10 : 20;
+  const cellPx = 20;
   const cellEm = (cellPx / 16).toFixed(3);
 
   const table = document.createElement('table');
@@ -347,6 +345,7 @@ function fitSchemeToViewport(containerId) {
     container.style.overflowY = 'auto';
     // Прокручиваем вниз, чтобы был виден низ схемы
     container.scrollTop = container.scrollHeight;
+    container.scrollLeft = container.scrollWidth;
   }
 
 }

@@ -6,6 +6,11 @@ const settingsForm = document.getElementById('settings-form');
 const settingsError = document.getElementById('settings-error');
 const mainError = document.getElementById('error');
 let currentGrid = null;
+let currentRowScheme = 1;
+let workedRowsScheme = 0;
+let currentRowLazy = 1;
+let workedRowsLazy = 0;
+let activeTab = 'pattern';
 
 // --- Два фиксированных цвета ---
 const COLOR_BASE = '#F0F0F0'; // цвет 1 — базовый
@@ -154,6 +159,7 @@ function renderScheme(grid) {
   const height = grid.length;
 
   grid.forEach((row, r) => {
+
     const tr = document.createElement('tr');
     [...row].reverse().forEach((colorIndex) => {
       const td = document.createElement('td');
@@ -161,9 +167,10 @@ function renderScheme(grid) {
       tr.appendChild(td);
     });
     const rowNumber = height - r;
+    if (rowNumber === currentRowScheme) tr.classList.add('active-row');
     const numTd = document.createElement('td');
     numTd.className = 'row-number';
-    numTd.textContent = (rowNumber % 2 === 1) ? rowNumber : '';
+    numTd.textContent = rowNumber;  // все ряды, не только нечётные
     tr.appendChild(numTd);
     table.appendChild(tr);
   });
@@ -205,17 +212,18 @@ function renderSchemeLazy(grid) {
       tr.appendChild(td);
     });
 
-    // Номер ряда: для ленивой схемы — пары 1-1, 1-2, 2-1, 2-2...
-    // rows идут сверху вниз, пары нумеруются снизу вверх.
-    // i = 0 — верхняя строка верхней пары; i = 1 — нижняя строка верхней пары.
-    // Пара для строки i: pairIndex = height - Math.floor(i / 2) - 1? 
-    // Проще: пара = height - Math.floor(i / 2), подстрока = (i % 2 === 0) ? '2' : '1'.
     const pairNumber = height - Math.floor(i / 2);
     const sub = (i % 2 === 0) ? '2' : '1';
-
     const numTd = document.createElement('td');
     numTd.className = 'row-number';
     numTd.textContent = `${pairNumber}-${sub}`;
+
+    const currentPair = Math.ceil(currentRowLazy / 2);
+    const currentSub = (currentRowLazy % 2 === 1) ? '1' : '2';
+    if (pairNumber === currentPair && sub === currentSub) {
+      tr.classList.add('active-row');
+    }
+
     tr.appendChild(numTd);
 
     table.appendChild(tr);
@@ -421,6 +429,7 @@ function renderExamples(grid) {
 }
 
 function activateTab(name) {
+  activeTab = name;
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === name);
   });
@@ -428,7 +437,8 @@ function activateTab(name) {
     panel.classList.toggle('active', panel.id === 'tab-' + name);
   });
 
-  // После показа таба — подогнать схему под экран
+  updateRowCounter();
+
   if (name === 'scheme') fitSchemeToViewport('scheme');
   if (name === 'lazy') fitSchemeToViewport('scheme-lazy');
 }
@@ -444,6 +454,11 @@ function generateAndRender() {
   try {
     const grid = generatePattern(s.width, s.height, s.symmetricH, s.symmetricV);
     currentGrid = grid;
+    currentRowScheme = 1;
+    workedRowsScheme = 0;
+    currentRowLazy = 1;
+    workedRowsLazy = 0;
+    updateRowCounter();
     activateTab('pattern');
     renderScheme(grid);
     renderSchemeLazy(grid);
@@ -556,6 +571,10 @@ async function saveCurrentPattern() {
       sv: settings.symmetricV,
       g: currentSerialized,
       ts,
+      crs: currentRowScheme,
+      wrs: workedRowsScheme,
+      crl: currentRowLazy,
+      wrl: workedRowsLazy,
     };
 
     await vkBridge.send('VKWebAppStorageSet', {
@@ -698,6 +717,11 @@ function loadFavorite(item) {
     symmetricV: !!item.sv,
   });
   currentGrid = grid;
+  currentRowScheme = item.crs || 1;
+  workedRowsScheme = item.wrs || 0;
+  currentRowLazy = item.crl || 1;
+  workedRowsLazy = item.wrl || 0;
+  updateRowCounter();
   activateTab('pattern');
   renderScheme(grid);
   renderSchemeLazy(grid);
@@ -769,4 +793,84 @@ document.getElementById('open-legend').addEventListener('click', () => {
 
 document.getElementById('close-legend').addEventListener('click', () => {
   legendDialog.close();
+});
+
+function updateRowCounter() {
+  const counter = document.getElementById('row-counter');
+  const text = document.getElementById('row-counter-text');
+  if (!counter || !text) return;
+
+  // Если схемы нет — счётчик скрыт
+  if (!currentGrid) {
+    counter.hidden = true;
+    return;
+  }
+
+  if (activeTab === 'pattern') {
+    counter.hidden = true;
+    return;
+  }
+
+  counter.hidden = false;
+
+  const forms = ['полный ряд', 'полных ряда', 'полных рядов'];
+
+  if (activeTab === 'scheme') {
+    const phrase = pluralize(workedRowsScheme, forms);
+    text.textContent = `В работе: ряд ${currentRowScheme}. Провязано: ${workedRowsScheme} ${phrase}`;
+  } else if (activeTab === 'lazy') {
+    const pairNumber = Math.ceil(currentRowLazy / 2);
+    const sub = (currentRowLazy % 2 === 1) ? '1' : '2';
+    const phrase = pluralize(workedRowsLazy, forms);
+    text.textContent = `В работе: ряд ${pairNumber}-${sub}. Провязано: ${workedRowsLazy} ${phrase}`;
+  }
+}
+
+function pluralize(n, forms) {
+  // forms = ['ряд', 'ряда', 'рядов']
+  const abs = Math.abs(n) % 100;
+  const last = abs % 10;
+  if (abs > 10 && abs < 20) return forms[2];
+  if (last > 1 && last < 5) return forms[1];
+  if (last === 1) return forms[0];
+  return forms[2];
+}
+
+document.getElementById('row-advance').addEventListener('click', () => {
+  if (!currentGrid) return;
+
+  if (activeTab === 'scheme') {
+    workedRowsScheme++;
+    currentRowScheme++;
+    if (currentRowScheme > currentGrid.length) currentRowScheme = 1;
+    updateRowCounter();
+    renderScheme(currentGrid);
+    fitSchemeToViewport('scheme');
+  } else if (activeTab === 'lazy') {
+    // Если текущая строка — последняя в паре (чётный currentRowLazy), пара завершена
+    if (currentRowLazy % 2 === 0) workedRowsLazy++;
+    currentRowLazy++;
+    if (currentRowLazy > currentGrid.length * 2) currentRowLazy = 1;
+    updateRowCounter();
+    renderSchemeLazy(currentGrid);
+    fitSchemeToViewport('scheme-lazy');
+  }
+});
+
+document.getElementById('row-reset').addEventListener('click', () => {
+  if (!currentGrid) return;
+
+  if (activeTab === 'scheme') {
+    currentRowScheme = 1;
+    workedRowsScheme = 0;
+    updateRowCounter();
+    renderScheme(currentGrid);
+    fitSchemeToViewport('scheme');
+  } else if (activeTab === 'lazy') {
+    currentRowLazy = 1;
+    workedRowsLazy = 0;
+    updateRowCounter();
+    renderSchemeLazy(currentGrid);
+    fitSchemeToViewport('scheme-lazy');
+  }
 });

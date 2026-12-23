@@ -534,3 +534,47 @@ h3 {
   justify-content: flex-end;
   margin-bottom: 8px;
 }
+
+.row-counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  font-size: 0.85rem;
+}
+
+.row-counter[hidden] {
+  display: none;
+}
+
+.row-counter-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-counter-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.row-counter-actions .btn {
+  flex: none;
+  padding: 6px 10px;
+  font-size: 0.9rem;
+}
+
+.scheme-table tr.active-row td {
+  background: #fff3cd;
+}
+
+.scheme-table tr.active-row td.row-number {
+  background: #ffe69c;
+  font-weight: 700;
+  color: #2b2b2b;
+}

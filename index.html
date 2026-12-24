@@ -125,10 +125,13 @@
           <span>провязать петлю с накидом цветом 2, <b>начиная со 2-го раппорта</b></span>
         </span>
 
-        <span class="legend-item"><span>⚠️ При <u>круговом</u> вязании все ряды читать справа налево. При вязании <u>поворотными
-            рядами</u>
-            нечётные ряды (т.е. ряды, в которых <b>первое число</b> нечётное: <b>1</b>-1, <b>1</b>-2, <b>3</b>-1, ...) читать справа налево, чётные ряды (т.е.
-            ряды, в которых <b>первое число</b> чётное: <b>2</b>-1, <b>2</b>-2, <b>4</b>-1, ...) — слева направо.</span></span>
+        <span class="legend-item"><span>⚠️ При <u>круговом</u> вязании все ряды читать справа налево. При вязании
+            <u>поворотными
+              рядами</u>
+            нечётные ряды (т.е. ряды, в которых <b>первое число</b> нечётное: <b>1</b>-1, <b>1</b>-2, <b>3</b>-1, ...)
+            читать справа налево, чётные ряды (т.е.
+            ряды, в которых <b>первое число</b> чётное: <b>2</b>-1, <b>2</b>-2, <b>4</b>-1, ...) — слева
+            направо.</span></span>
       </div>
     </dialog>
 
@@ -196,6 +199,18 @@
         <input type="checkbox" id="symmetric-v">
         Симметрия по вертикали
       </label>
+
+      <fieldset class="radio-fieldset">
+        <legend>Тип вязания</legend>
+        <label class="radio-label">
+          <input type="radio" name="knitting-type" id="knitting-rotary" value="rotary" checked>
+          Поворотные ряды
+        </label>
+        <label class="radio-label">
+          <input type="radio" name="knitting-type" id="knitting-circular" value="circular">
+          Круговые ряды
+        </label>
+      </fieldset>
 
       <p id="combinations-info" class="combinations-info"></p>
 

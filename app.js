@@ -11,6 +11,7 @@ let workedRowsScheme = 0;
 let currentRowLazy = 1;
 let workedRowsLazy = 0;
 let activeTab = 'pattern';
+let currentCircular = false;
 
 // --- Два фиксированных цвета ---
 const COLOR_BASE = '#F0F0F0'; // цвет 1 — базовый
@@ -119,6 +120,7 @@ function readSettingsFromInputs() {
     height: Number.isInteger(h) && h >= 3 && h <= 20 ? h : 8,
     symmetricH: document.getElementById('symmetric-h').checked,
     symmetricV: document.getElementById('symmetric-v').checked,
+    circular: document.getElementById('knitting-circular').checked,
   };
 }
 
@@ -160,6 +162,8 @@ function writeSettingsToInputs(settings) {
   document.getElementById('height').value = settings.height;
   document.getElementById('symmetric-h').checked = !!settings.symmetricH;
   document.getElementById('symmetric-v').checked = !!settings.symmetricV;
+  document.getElementById('knitting-rotary').checked = !settings.circular;
+  document.getElementById('knitting-circular').checked = !!settings.circular;
 }
 
 // --- Схема ---
@@ -208,7 +212,7 @@ function renderSchemeLazy(grid) {
   table.className = 'scheme-table';
   table.style.setProperty('--scheme-cell-size', cellEm + 'em');
 
-  const rows = buildLazyScheme(grid);
+  const rows = buildLazyScheme(grid, currentCircular);
   const height = grid.length;
 
   rows.forEach((row, i) => {
@@ -260,7 +264,7 @@ function renderSchemeLazy(grid) {
  *   { symbol, plus, plusSecond, minus, minusSecond }
  * Строки идут парами: верхняя — цвет 2, нижняя — цвет 1.
  */
-function buildLazyScheme(grid) {
+function buildLazyScheme(grid, circular = false) {
   const SYMBOL_EMPTY = '○';   // цвет 1, провязана
   const SYMBOL_DOT = '●';   // цвет 2, провязана
   const SYMBOL_SLIP = 'U';   // снята
@@ -298,7 +302,7 @@ function buildLazyScheme(grid) {
   // --- Расстановка обычных + (серии U длиной >= 3 внутри строки) ---
   rows.forEach((row, i) => {
     const pairNumber = height - Math.floor(i / 2);
-    const isOddPair = (pairNumber % 2 === 1);
+    const isOddPair = circular ? true : (pairNumber % 2 === 1);
 
     let runStart = -1;
     for (let j = 0; j <= row.length; j++) {
@@ -326,7 +330,7 @@ function buildLazyScheme(grid) {
   // --- Расстановка (+) на стыке раппортов ---
   rows.forEach((row, i) => {
     const pairNumber = height - Math.floor(i / 2);
-    const isOddPair = (pairNumber % 2 === 1);
+    const isOddPair = circular ? true : (pairNumber % 2 === 1);
     const n = row.length;
 
     let headRun = 0, tailRun = 0;
@@ -341,13 +345,17 @@ function buildLazyScheme(grid) {
 
     if (headRun > 0 && tailRun > 0 && headRun + tailRun >= 3) {
       const total = tailRun + headRun;
+      let plusSecondPlaced = false;
       for (let k = 3; k <= total; k += 3) {
         if (k > tailRun) {
           const headIndex = k - tailRun - 1;
-          if (isOddPair) {
-            row[n - 1 - headIndex].plusSecond = true;
+          if (!plusSecondPlaced) {
+            if (isOddPair) row[n - 1 - headIndex].plusSecond = true;
+            else row[headIndex].plusSecond = true;
+            plusSecondPlaced = true;
           } else {
-            row[headIndex].plusSecond = true;
+            if (isOddPair) row[n - 1 - headIndex].plus = true;
+            else row[headIndex].plus = true;
           }
         }
       }
@@ -496,6 +504,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 function generateAndRender() {
   mainError.hidden = true;
   const s = readSettingsFromInputs();
+  currentCircular = s.circular;  // в generateAndRender
 
   try {
     const grid = generatePattern(s.width, s.height, s.symmetricH, s.symmetricV);
@@ -621,6 +630,7 @@ async function saveCurrentPattern() {
       wrs: workedRowsScheme,
       crl: currentRowLazy,
       wrl: workedRowsLazy,
+      circ: currentCircular,
     };
 
     await vkBridge.send('VKWebAppStorageSet', {
@@ -756,6 +766,7 @@ function createFavoriteItem(item) {
 // Загрузить сохранённый узор в основное окно
 function loadFavorite(item) {
   const grid = deserializeGrid(item.g);
+  currentCircular = !!item.circ; // в loadFavorite (см. п. 5)
   writeSettingsToInputs({
     width: item.w,
     height: item.h,

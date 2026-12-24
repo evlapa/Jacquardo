@@ -21,7 +21,27 @@ const STITCH_SVG = `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" 
   <path d="M2 3 L10 17 L18 3" fill="none" stroke="currentColor"
         stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
+// Уголок «+» — чёрный залитый треугольник в правом верхнем углу
+const CORNER_PLUS_SVG = `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <polygon points="10,0 10,10 0,0" fill="#2b2b2b"/>
+</svg>`;
 
+// Уголок «-» — прозрачный (только контур)
+const CORNER_MINUS_SVG = `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <polygon points="10,0 10,10 0,0" fill="none" stroke="#2b2b2b" stroke-width="1.2"/>
+</svg>`;
+
+// Уголок «(+)» — чёрный + белая точка
+const CORNER_PLUS_DOT_SVG = `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <polygon points="10,0 10,10 0,0" fill="#2b2b2b"/>
+  <circle cx="7" cy="3" r="1.4" fill="#fff"/>
+</svg>`;
+
+// Уголок «(-)» — прозрачный + чёрная точка
+const CORNER_MINUS_DOT_SVG = `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <polygon points="10,0 10,10 0,0" fill="none" stroke="#2b2b2b" stroke-width="1.2"/>
+  <circle cx="7" cy="3" r="1.4" fill="#2b2b2b"/>
+</svg>`;
 const SVG_MIN_CELL_PX = 8;
 
 // --- Генерация (всегда 2 цвета) ---
@@ -197,16 +217,20 @@ function renderSchemeLazy(grid) {
     row.forEach(cell => {
       const td = document.createElement('td');
       td.textContent = cell.symbol;
-      if (cell.plus) {
-        const sup = document.createElement('sup');
-        sup.textContent = '+';
-        td.appendChild(sup);
+
+      let cornerSvg = null;
+      if (cell.plusSecond) cornerSvg = CORNER_PLUS_DOT_SVG;   // (+)
+      else if (cell.plus) cornerSvg = CORNER_PLUS_SVG;       // +
+      else if (cell.minusSecond) cornerSvg = CORNER_MINUS_DOT_SVG; // (-)
+      else if (cell.minus) cornerSvg = CORNER_MINUS_SVG;      // -
+
+      if (cornerSvg) {
+        const corner = document.createElement('span');
+        corner.className = 'cell-corner';
+        corner.innerHTML = cornerSvg;
+        td.appendChild(corner);
       }
-      if (cell.minus) {
-        const sup = document.createElement('sup');
-        sup.textContent = '-';
-        td.appendChild(sup);
-      }
+
       tr.appendChild(td);
     });
 

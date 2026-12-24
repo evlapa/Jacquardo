@@ -488,24 +488,19 @@ h3 {
   position: relative;
 }
 
-.legend-cell sup {
+.cell-corner {
   position: absolute;
-  top: -3px;
-  right: 1px;
-  /* было -2px, стало 1px — левее */
-  font-size: 0.75rem;
-  /* было 0.6rem, стало крупнее */
-  color: #3b6ea5;
-  line-height: 1;
+  top: 0;
+  right: 0;
+  width: 45%;
+  height: 45%;
+  pointer-events: none;
 }
 
-.scheme-table td sup {
-  position: absolute;
-  top: -3px;
-  right: 0px;
-  font-size: 0.7em;
-  color: #3b6ea5;
-  line-height: 1;
+.cell-corner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .legend-vertical {
@@ -524,10 +519,9 @@ h3 {
   font-size: 1rem;
 }
 
-.legend-vertical .legend-cell sup {
-  top: 0px;
-  right: 0px;
-  font-size: 0.7rem;
+.legend-vertical .legend-cell .cell-corner {
+  width: 40%;
+  height: 40%;
 }
 
 .legend-bar {
@@ -541,7 +535,7 @@ h3 {
   flex-direction: column;
   gap: 8px;
   align-items: center;
-  margin-top: 12px;
+  margin: 12px 0;
   padding: 8px 12px;
   background: #fff;
   border-radius: 10px;
@@ -565,18 +559,25 @@ h3 {
 
 .row-counter-actions {
   display: flex;
-  justify-content: space-between;  /* ← кнопки по краям */
-  width: 100%;                     /* ← на всю ширину родителя */
-  gap: 12px;                       /* ← минимальный зазор, если сблизятся */
+  justify-content: space-between;
+  /* ← кнопки по краям */
+  width: 100%;
+  /* ← на всю ширину родителя */
+  gap: 12px;
+  /* ← минимальный зазор, если сблизятся */
   flex-shrink: 0;
 }
 
 .row-counter-actions .btn {
   flex: none;
-  padding: 8px 14px;   /* было 6px 10px — кнопки крупнее */
-  font-size: 1rem;     /* было 0.9rem — символы крупнее */
-  min-width: 44px;     /* минимальная ширина для удобного тапа (рекомендация Apple/Google — 44px) */
-  min-height: 44px;    /* минимальная высота */
+  padding: 8px 14px;
+  /* было 6px 10px — кнопки крупнее */
+  font-size: 1rem;
+  /* было 0.9rem — символы крупнее */
+  min-width: 44px;
+  /* минимальная ширина для удобного тапа (рекомендация Apple/Google — 44px) */
+  min-height: 44px;
+  /* минимальная высота */
 }
 
 .scheme-table tr.active-row td {

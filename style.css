@@ -626,3 +626,8 @@ h3 {
   margin: 0;
   flex-shrink: 0;
 }
+@media (max-width: 600px) {
+  #settings-dialog {
+    overflow-y: scroll;
+  }
+}

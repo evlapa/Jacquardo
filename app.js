@@ -957,7 +957,7 @@ function buildLegendScheme() {
     </span>
     <span class="legend-item">
       <span class="legend-cell">○<span class="cell-corner">${CORNER_PLUS_DOT_SVG}</span></span>
-      <span>при провязывании петли предварительно сделать накид нитью другого цвета, <b>начиная со 2-го горизонтального раппорта</b></span>
+      <span>при провязывании петли предварительно сделать накид нитью другого цвета, <b>начиная со 2-го раппорта</b></span>
     </span>
     <span class="legend-item">
       <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_DOT_SVG}</span></span>

@@ -45,6 +45,12 @@ const CORNER_MINUS_DOT_SVG = `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/
 </svg>`;
 const SVG_MIN_CELL_PX = 8;
 
+// Уголок «накид + провязывание» — половина пустая, половина чёрная
+const CORNER_HALF_SVG = `<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <polygon points="10,0 10,10 0,0" fill="none" stroke="#2b2b2b" stroke-width="1.2"/>
+  <polygon points="10,0 10,10 5,5" fill="#2b2b2b"/>
+</svg>`;
+
 // --- Генерация (всегда 2 цвета) ---
 function generatePattern(width, height, symmetricH = false, symmetricV = false) {
   if (!Number.isInteger(width) || width < 3 || width > 20) {
@@ -166,7 +172,122 @@ function writeSettingsToInputs(settings) {
   document.getElementById('knitting-circular').checked = !!settings.circular;
 }
 
+function findRuns(row, symbol) {
+  const runs = [];
+  let start = -1;
+  for (let i = 0; i <= row.length; i++) {
+    const match = i < row.length && row[i].symbol === symbol;
+    if (match && start === -1) start = i;
+    else if (!match && start !== -1) {
+      runs.push({ start, end: i, len: i - start });
+      start = -1;
+    }
+  }
+  return runs;
+}
+
+function placePlus(row, runs, isRightToLeft) {
+  runs.forEach(run => {
+    if (run.len < 3) return;
+    if (isRightToLeft) {
+      for (let k = run.end - 3; k >= run.start; k -= 3) row[k].plus = true;
+    } else {
+      for (let k = run.start + 2; k < run.end; k += 3) row[k].plus = true;
+    }
+  });
+}
+
+function placeMinus(rows, skipSlip) {
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    for (let c = 0; c < row.length; c++) {
+      const cell = row[c];
+      if (!cell.plus && !cell.plusSecond) continue;
+
+      for (let j = i - 1; j >= 0; j--) {
+        const above = rows[j][c];
+        if (skipSlip && above.symbol === 'U') continue;
+        if (above.symbol === '○' || above.symbol === '●') {
+          if (cell.plus) above.minus = true;
+          if (cell.plusSecond) above.minusSecond = true;
+          break;
+        }
+      }
+    }
+  }
+}
+
+function getCornerSvg(cell) {
+  if (cell.plus && cell.minus) return CORNER_HALF_SVG;          // накид + провязывание
+  if (cell.plusSecond && cell.minusSecond) return CORNER_HALF_SVG; // то же, со 2-го раппорта
+  if (cell.plusSecond) return CORNER_PLUS_DOT_SVG;              // (+)
+  if (cell.plus) return CORNER_PLUS_SVG;                  // +
+  if (cell.minusSecond) return CORNER_MINUS_DOT_SVG;            // (-)
+  if (cell.minus) return CORNER_MINUS_SVG;                 // -
+  return null;
+}
 // --- Схема ---
+function buildScheme(grid, circular = false) {
+  const SYMBOL_EMPTY = '○';
+  const SYMBOL_DOT = '●';
+
+  const height = grid.length;
+  const rows = [];
+
+  for (let r = 0; r < height; r++) {
+    const reversedRow = [...grid[r]].reverse();
+    rows.push(reversedRow.map(c => ({
+      symbol: c === 0 ? SYMBOL_EMPTY : SYMBOL_DOT,
+      plus: false, plusSecond: false, minus: false, minusSecond: false,
+    })));
+  }
+
+  // Обычные + (серии ○ и ● отдельно)
+  rows.forEach((row, i) => {
+    const rowNumber = height - i;
+    const isRightToLeft = circular ? true : (rowNumber % 2 === 1);
+    placePlus(row, findRuns(row, SYMBOL_EMPTY), isRightToLeft);
+    placePlus(row, findRuns(row, SYMBOL_DOT), isRightToLeft);
+  });
+
+  // (+) на стыке — только один на строку
+  rows.forEach((row, i) => {
+    const rowNumber = height - i;
+    const isRightToLeft = circular ? true : (rowNumber % 2 === 1);
+    const n = row.length;
+
+    // На стыке — серия только одного символа (○ или ●).
+    // Проверяем оба, но плюсSecond — один.
+    let placed = false;
+    for (const sym of [SYMBOL_EMPTY, SYMBOL_DOT]) {
+      if (placed) break;
+      let headRun = 0, tailRun = 0;
+      if (isRightToLeft) {
+        for (let j = n - 1; j >= 0 && row[j].symbol === sym; j--) headRun++;
+        for (let j = 0; j < n && row[j].symbol === sym; j++) tailRun++;
+      } else {
+        for (let j = 0; j < n && row[j].symbol === sym; j++) headRun++;
+        for (let j = n - 1; j >= 0 && row[j].symbol === sym; j--) tailRun++;
+      }
+      if (headRun > 0 && tailRun > 0 && headRun + tailRun >= 3) {
+        const total = tailRun + headRun;
+        for (let k = 3; k <= total; k += 3) {
+          if (k > tailRun) {
+            const headIndex = k - tailRun - 1;
+            if (isRightToLeft) row[n - 1 - headIndex].plusSecond = true;
+            else row[headIndex].plusSecond = true;
+            placed = true;
+            break;  // только один (+)
+          }
+        }
+      }
+    }
+  });
+
+  placeMinus(rows, false);
+  return rows;
+}
+
 function renderScheme(grid) {
   const container = document.getElementById('scheme');
   container.innerHTML = '';
@@ -178,23 +299,33 @@ function renderScheme(grid) {
   table.className = 'scheme-table';
   table.style.setProperty('--scheme-cell-size', cellEm + 'em');
 
-  const symbols = ['', '●'];
   const height = grid.length;
+  const rows = buildScheme(grid, currentCircular);
 
-  grid.forEach((row, r) => {
-
+  rows.forEach((row, i) => {
     const tr = document.createElement('tr');
-    [...row].reverse().forEach((colorIndex) => {
+
+    row.forEach(cell => {
       const td = document.createElement('td');
-      td.textContent = symbols[colorIndex] ?? '';
+      td.textContent = cell.symbol;
+
+      const cornerSvg = getCornerSvg(cell);
+      if (cornerSvg) {
+        const corner = document.createElement('span');
+        corner.className = 'cell-corner';
+        corner.innerHTML = cornerSvg;
+        td.appendChild(corner);
+      }
       tr.appendChild(td);
     });
-    const rowNumber = height - r;
+
+    const rowNumber = height - i;
     if (rowNumber === currentRowScheme) tr.classList.add('active-row');
     const numTd = document.createElement('td');
     numTd.className = 'row-number';
-    numTd.textContent = rowNumber;  // все ряды, не только нечётные
+    numTd.textContent = rowNumber;
     tr.appendChild(numTd);
+
     table.appendChild(tr);
   });
 
@@ -222,19 +353,13 @@ function renderSchemeLazy(grid) {
       const td = document.createElement('td');
       td.textContent = cell.symbol;
 
-      let cornerSvg = null;
-      if (cell.plusSecond) cornerSvg = CORNER_PLUS_DOT_SVG;   // (+)
-      else if (cell.plus) cornerSvg = CORNER_PLUS_SVG;       // +
-      else if (cell.minusSecond) cornerSvg = CORNER_MINUS_DOT_SVG; // (-)
-      else if (cell.minus) cornerSvg = CORNER_MINUS_SVG;      // -
-
+      const cornerSvg = getCornerSvg(cell);
       if (cornerSvg) {
         const corner = document.createElement('span');
         corner.className = 'cell-corner';
         corner.innerHTML = cornerSvg;
         td.appendChild(corner);
       }
-
       tr.appendChild(td);
     });
 
@@ -258,84 +383,41 @@ function renderSchemeLazy(grid) {
   container.appendChild(table);
 }
 
-/**
- * Строит ленивую схему из grid.
- * Возвращает массив строк (сверху вниз), каждая строка — массив объектов:
- *   { symbol, plus, plusSecond, minus, minusSecond }
- * Строки идут парами: верхняя — цвет 2, нижняя — цвет 1.
- */
 function buildLazyScheme(grid, circular = false) {
-  const SYMBOL_EMPTY = '○';   // цвет 1, провязана
-  const SYMBOL_DOT = '●';   // цвет 2, провязана
-  const SYMBOL_SLIP = 'U';   // снята
+  const SYMBOL_EMPTY = '○';
+  const SYMBOL_DOT = '●';
+  const SYMBOL_SLIP = 'U';
 
   const height = grid.length;
-  const width = grid[0].length;
-
-  // Сырые строки пар (сверху вниз)
   const rows = [];
 
   for (let r = 0; r < height; r++) {
-    const row = grid[r];
-    const reversedRow = [...row].reverse();
-
-    const topRow = reversedRow.map(c => ({
+    const reversedRow = [...grid[r]].reverse();
+    rows.push(reversedRow.map(c => ({
       symbol: c === 0 ? SYMBOL_SLIP : SYMBOL_DOT,
-      plus: false,
-      plusSecond: false,
-      minus: false,
-      minusSecond: false,
-    }));
-
-    const bottomRow = reversedRow.map(c => ({
+      plus: false, plusSecond: false, minus: false, minusSecond: false,
+    })));
+    rows.push(reversedRow.map(c => ({
       symbol: c === 0 ? SYMBOL_EMPTY : SYMBOL_SLIP,
-      plus: false,
-      plusSecond: false,
-      minus: false,
-      minusSecond: false,
-    }));
-
-    rows.push(topRow);
-    rows.push(bottomRow);
+      plus: false, plusSecond: false, minus: false, minusSecond: false,
+    })));
   }
 
-  // --- Расстановка обычных + (серии U длиной >= 3 внутри строки) ---
+  // Обычные + (серии U)
   rows.forEach((row, i) => {
     const pairNumber = height - Math.floor(i / 2);
-    const isOddPair = circular ? true : (pairNumber % 2 === 1);
-
-    let runStart = -1;
-    for (let j = 0; j <= row.length; j++) {
-      const isSlip = j < row.length && row[j].symbol === SYMBOL_SLIP;
-      if (isSlip && runStart === -1) {
-        runStart = j;
-      } else if (!isSlip && runStart !== -1) {
-        const runLen = j - runStart;
-        if (runLen >= 3) {
-          if (isOddPair) {
-            for (let k = j - 3; k >= runStart; k -= 3) {
-              row[k].plus = true;
-            }
-          } else {
-            for (let k = runStart + 2; k < j; k += 3) {
-              row[k].plus = true;
-            }
-          }
-        }
-        runStart = -1;
-      }
-    }
+    const isRightToLeft = circular ? true : (pairNumber % 2 === 1);
+    placePlus(row, findRuns(row, SYMBOL_SLIP), isRightToLeft);
   });
 
-  // --- Расстановка (+) на стыке раппортов ---
+  // (+) на стыке — только один на строку
   rows.forEach((row, i) => {
     const pairNumber = height - Math.floor(i / 2);
-    const isOddPair = circular ? true : (pairNumber % 2 === 1);
+    const isRightToLeft = circular ? true : (pairNumber % 2 === 1);
     const n = row.length;
 
     let headRun = 0, tailRun = 0;
-
-    if (isOddPair) {
+    if (isRightToLeft) {
       for (let j = n - 1; j >= 0 && row[j].symbol === SYMBOL_SLIP; j--) headRun++;
       for (let j = 0; j < n && row[j].symbol === SYMBOL_SLIP; j++) tailRun++;
     } else {
@@ -345,16 +427,16 @@ function buildLazyScheme(grid, circular = false) {
 
     if (headRun > 0 && tailRun > 0 && headRun + tailRun >= 3) {
       const total = tailRun + headRun;
-      let plusSecondPlaced = false;
+      let placed = false;
       for (let k = 3; k <= total; k += 3) {
         if (k > tailRun) {
           const headIndex = k - tailRun - 1;
-          if (!plusSecondPlaced) {
-            if (isOddPair) row[n - 1 - headIndex].plusSecond = true;
+          if (!placed) {
+            if (isRightToLeft) row[n - 1 - headIndex].plusSecond = true;
             else row[headIndex].plusSecond = true;
-            plusSecondPlaced = true;
+            placed = true;
           } else {
-            if (isOddPair) row[n - 1 - headIndex].plus = true;
+            if (isRightToLeft) row[n - 1 - headIndex].plus = true;
             else row[headIndex].plus = true;
           }
         }
@@ -362,24 +444,7 @@ function buildLazyScheme(grid, circular = false) {
     }
   });
 
-  // --- Расстановка - и (-) над plus/plusSecond ---
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i];
-    for (let c = 0; c < row.length; c++) {
-      const cell = row[c];
-      if (!cell.plus && !cell.plusSecond) continue;
-
-      for (let j = i - 1; j >= 0; j--) {
-        const above = rows[j][c];
-        if (above.symbol === SYMBOL_EMPTY || above.symbol === SYMBOL_DOT) {
-          if (cell.plus) above.minus = true;
-          if (cell.plusSecond) above.minusSecond = true;
-          break;
-        }
-      }
-    }
-  }
-
+  placeMinus(rows, true);
   return rows;
 }
 
@@ -491,6 +556,14 @@ function activateTab(name) {
     panel.classList.toggle('active', panel.id === 'tab-' + name);
   });
 
+  // Кнопка «Условные обозначения»: скрыта на «Узоре» и если нет схемы
+  const legendBtn = document.getElementById('open-legend');
+  if (legendBtn) {
+    const hide = (name === 'pattern') || !currentGrid;
+    legendBtn.hidden = hide;
+    legendBtn.style.display = hide ? 'none' : '';
+  }
+
   updateRowCounter();
 
   if (name === 'scheme') fitSchemeToViewport('scheme');
@@ -509,6 +582,7 @@ function generateAndRender() {
   try {
     const grid = generatePattern(s.width, s.height, s.symmetricH, s.symmetricV);
     currentGrid = grid;
+    currentCircular = s.circular;
     currentRowScheme = 1;
     workedRowsScheme = 0;
     currentRowLazy = 1;
@@ -844,9 +918,89 @@ document.querySelectorAll('#settings-dialog input').forEach(el => {
 
 const legendDialog = document.getElementById('legend-dialog');
 
-document.getElementById('open-legend').addEventListener('click', () => {
+function openLegend() {
+  const content = document.getElementById('legend-content');
+  if (!content) return;
+
+  if (!currentGrid) {
+    content.innerHTML = '<span class="legend-item">Создайте узор, чтобы посмотреть обозначения к нему.</span>';
+    legendDialog.showModal();
+    return;
+  }
+
+  if (activeTab === 'scheme') {
+    content.innerHTML = buildLegendScheme();
+  } else if (activeTab === 'lazy') {
+    content.innerHTML = buildLegendLazy();
+  } else {
+    content.innerHTML = '';
+  }
+
   legendDialog.showModal();
-});
+}
+
+function buildLegendScheme() {
+  return `
+    <span class="legend-item"><span class="legend-cell">○</span> цвет 1</span>
+    <span class="legend-item"><span class="legend-cell">●</span> цвет 2</span>
+    <span class="legend-item">
+      <span class="legend-cell">○<span class="cell-corner">${CORNER_PLUS_SVG}</span></span>
+      при провязывании петли предварительно сделать накид нитью другого цвета (необходимо, чтобы избежать длинных протяжек с изнанки).
+    </span>
+    <span class="legend-item">
+      <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_SVG}</span></span>
+      провязать петлю вместе с накидом предыдущего ряда
+    </span>
+    <span class="legend-item">
+      <span class="legend-cell">○<span class="cell-corner">${CORNER_HALF_SVG}</span></span>
+      при провязывании петли и накида предыдущего ряда предварительно сделать накид нитью другого цвета
+    </span>
+    <span class="legend-item">
+      <span class="legend-cell">○<span class="cell-corner">${CORNER_PLUS_DOT_SVG}</span></span>
+      <span>при провязывании петли предварительно сделать накид нитью другого цвета, <b>начиная со 2-го горизонтального раппорта</b></span>
+    </span>
+    <span class="legend-item">
+      <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_DOT_SVG}</span></span>
+      <span>провязать петлю вместе с накидом предыдущего ряда, <b>начиная со 2-го раппорта</b></span>
+    </span>
+    <span class="legend-item">⚠️ При круговом вязании все ряды читать справа налево. При вязании поворотными рядами нечётные ряды читать справа налево, чётные — слева направо.</span>
+  `;
+}
+
+function buildLegendLazy() {
+  return `
+    <span class="legend-item"><span class="legend-cell">○</span> цвет 1</span>
+    <span class="legend-item"><span class="legend-cell">●</span> цвет 2</span>
+    <span class="legend-item"><span class="legend-cell">U</span> снять изнаночной (в лицевом ряду нить за работой, в изнаночном — перед работой)</span>
+    <span class="legend-item">
+      <span class="legend-cell">U<span class="cell-corner">${CORNER_PLUS_SVG}</span></span>
+      снять изнаночной с накидом
+    </span>
+    <span class="legend-item">
+      <span class="legend-cell">U<span class="cell-corner">${CORNER_PLUS_DOT_SVG}</span></span>
+      <span>снять изнаночной с накидом, <b>начиная со 2-го раппорта</b></span>
+    </span>
+    <span class="legend-item">
+      <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_SVG}</span></span>
+      провязать петлю с накидом цветом 1
+    </span>
+    <span class="legend-item">
+      <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_DOT_SVG}</span></span>
+      <span>провязать петлю с накидом цветом 1, <b>начиная со 2-го раппорта</b></span>
+    </span>
+    <span class="legend-item">
+      <span class="legend-cell">●<span class="cell-corner">${CORNER_MINUS_SVG}</span></span>
+      провязать петлю с накидом цветом 2
+    </span>
+    <span class="legend-item">
+      <span class="legend-cell">●<span class="cell-corner">${CORNER_MINUS_DOT_SVG}</span></span>
+      <span>провязать петлю с накидом цветом 2, <b>начиная со 2-го раппорта</b></span>
+    </span>
+    <span class="legend-item">⚠️ При круговом вязании все ряды читать справа налево. При вязании поворотными рядами нечётные ряды читать справа налево, чётные — слева направо.</span>
+  `;
+}
+
+document.getElementById('open-legend').addEventListener('click', openLegend);
 
 document.getElementById('close-legend').addEventListener('click', () => {
   legendDialog.close();
@@ -931,3 +1085,5 @@ document.getElementById('row-reset').addEventListener('click', () => {
     fitSchemeToViewport('scheme-lazy');
   }
 });
+
+activateTab('pattern');

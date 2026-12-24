@@ -257,7 +257,7 @@ function renderSchemeLazy(grid) {
 /**
  * Строит ленивую схему из grid.
  * Возвращает массив строк (сверху вниз), каждая строка — массив объектов:
- *   { symbol: 'U' | '○' | '●' | '', plus: bool, minus: bool }
+ *   { symbol, plus, plusSecond, minus, minusSecond }
  * Строки идут парами: верхняя — цвет 2, нижняя — цвет 1.
  */
 function buildLazyScheme(grid) {
@@ -268,37 +268,34 @@ function buildLazyScheme(grid) {
   const height = grid.length;
   const width = grid[0].length;
 
-  // Сначала строим «сырые» строки пар (без + и -)
-  // Каждая строка — массив { symbol, plus, minus }
-  const rows = [];  // сверху вниз
+  // Сырые строки пар (сверху вниз)
+  const rows = [];
 
   for (let r = 0; r < height; r++) {
     const row = grid[r];
     const reversedRow = [...row].reverse();
 
-    // Верхняя строка пары — ряд цвета 2
     const topRow = reversedRow.map(c => ({
       symbol: c === 0 ? SYMBOL_SLIP : SYMBOL_DOT,
       plus: false,
+      plusSecond: false,
       minus: false,
+      minusSecond: false,
     }));
 
-    // Нижняя строка пары — ряд цвета 1
     const bottomRow = reversedRow.map(c => ({
       symbol: c === 0 ? SYMBOL_EMPTY : SYMBOL_SLIP,
       plus: false,
+      plusSecond: false,
       minus: false,
+      minusSecond: false,
     }));
 
     rows.push(topRow);
     rows.push(bottomRow);
   }
 
-  // Теперь расставляем + в каждой строке (серии U длиной >= 3)
-  // Расставляем + в каждой строке (серии U длиной >= 3)
-  // Чётность пары: pairNumber = height - Math.floor(i / 2)
-  // Нечётная пара — читается справа налево → + от конца серии с шагом 3 назад
-  // Чётная пара — читается слева направо → + от начала серии с шагом 3 вперёд
+  // --- Расстановка обычных + (серии U длиной >= 3 внутри строки) ---
   rows.forEach((row, i) => {
     const pairNumber = height - Math.floor(i / 2);
     const isOddPair = (pairNumber % 2 === 1);
@@ -312,14 +309,10 @@ function buildLazyScheme(grid) {
         const runLen = j - runStart;
         if (runLen >= 3) {
           if (isOddPair) {
-            // Нечётная пара: + от конца серии с шагом 3 назад
-            // j — индекс после последней U; последняя U — j-1
-            // Третья с конца — j-3, шестая с конца — j-6, ...
             for (let k = j - 3; k >= runStart; k -= 3) {
               row[k].plus = true;
             }
           } else {
-            // Чётная пара: + от начала серии с шагом 3 вперёд
             for (let k = runStart + 2; k < j; k += 3) {
               row[k].plus = true;
             }
@@ -330,21 +323,51 @@ function buildLazyScheme(grid) {
     }
   });
 
-  // Расставляем - над каждой +, поднимаясь вверх по столбцу,
-  // пока не найдём провязанную петлю (○ или ●).
-  // Если над + стоит U — пропускаем и идём выше.
+  // --- Расстановка (+) на стыке раппортов ---
+  rows.forEach((row, i) => {
+    const pairNumber = height - Math.floor(i / 2);
+    const isOddPair = (pairNumber % 2 === 1);
+    const n = row.length;
+
+    let headRun = 0, tailRun = 0;
+
+    if (isOddPair) {
+      for (let j = n - 1; j >= 0 && row[j].symbol === SYMBOL_SLIP; j--) headRun++;
+      for (let j = 0; j < n && row[j].symbol === SYMBOL_SLIP; j++) tailRun++;
+    } else {
+      for (let j = 0; j < n && row[j].symbol === SYMBOL_SLIP; j++) headRun++;
+      for (let j = n - 1; j >= 0 && row[j].symbol === SYMBOL_SLIP; j--) tailRun++;
+    }
+
+    if (headRun > 0 && tailRun > 0 && headRun + tailRun >= 3) {
+      const total = tailRun + headRun;
+      for (let k = 3; k <= total; k += 3) {
+        if (k > tailRun) {
+          const headIndex = k - tailRun - 1;
+          if (isOddPair) {
+            row[n - 1 - headIndex].plusSecond = true;
+          } else {
+            row[headIndex].plusSecond = true;
+          }
+        }
+      }
+    }
+  });
+
+  // --- Расстановка - и (-) над plus/plusSecond ---
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     for (let c = 0; c < row.length; c++) {
-      if (!row[c].plus) continue;
+      const cell = row[c];
+      if (!cell.plus && !cell.plusSecond) continue;
 
       for (let j = i - 1; j >= 0; j--) {
         const above = rows[j][c];
         if (above.symbol === SYMBOL_EMPTY || above.symbol === SYMBOL_DOT) {
-          above.minus = true;
+          if (cell.plus) above.minus = true;
+          if (cell.plusSecond) above.minusSecond = true;
           break;
         }
-        // Если above.symbol === SYMBOL_SLIP — идём выше
       }
     }
   }

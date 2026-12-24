@@ -12,6 +12,7 @@ let currentRowLazy = 1;
 let workedRowsLazy = 0;
 let activeTab = 'pattern';
 let currentCircular = false;
+let currentFavoriteKey = null;
 
 // --- Два фиксированных цвета ---
 const COLOR_BASE = '#F0F0F0'; // цвет 1 — базовый
@@ -97,6 +98,31 @@ function generatePattern(width, height, symmetricH = false, symmetricV = false) 
   }
 
   return grid;
+}
+
+async function updateFavoriteProgress() {
+  if (!currentFavoriteKey || !currentGrid) return;
+
+  try {
+    // Читаем текущее значение
+    const resp = await vkBridge.send('VKWebAppStorageGet', { keys: [currentFavoriteKey] });
+    const raw = resp.keys?.[0]?.value;
+    if (!raw) return;
+
+    const payload = JSON.parse(raw);
+    // Обновляем только прогресс
+    payload.crs = currentRowScheme;
+    payload.wrs = workedRowsScheme;
+    payload.crl = currentRowLazy;
+    payload.wrl = workedRowsLazy;
+
+    await vkBridge.send('VKWebAppStorageSet', {
+      key: currentFavoriteKey,
+      value: JSON.stringify(payload),
+    });
+  } catch (err) {
+    console.error('Ошибка обновления прогресса:', err);
+  }
 }
 
 // --- Сериализация сетки ---
@@ -582,6 +608,7 @@ function generateAndRender() {
   try {
     const grid = generatePattern(s.width, s.height, s.symmetricH, s.symmetricV);
     currentGrid = grid;
+    currentFavoriteKey = null; 
     currentCircular = s.circular;
     currentRowScheme = 1;
     workedRowsScheme = 0;
@@ -707,11 +734,12 @@ async function saveCurrentPattern() {
       circ: currentCircular,
     };
 
-    await vkBridge.send('VKWebAppStorageSet', {
+        await vkBridge.send('VKWebAppStorageSet', {
       key,
       value: JSON.stringify(payload),
     });
 
+    currentFavoriteKey = key;  // ← запоминаем
     await loadFavorites();
   } catch (err) {
     favoritesError.textContent = 'Ошибка сохранения: ' + err.message;
@@ -841,6 +869,7 @@ function createFavoriteItem(item) {
 function loadFavorite(item) {
   const grid = deserializeGrid(item.g);
   currentCircular = !!item.circ; // в loadFavorite (см. п. 5)
+  currentFavoriteKey = item.key;
   writeSettingsToInputs({
     width: item.w,
     height: item.h,
@@ -1047,8 +1076,14 @@ function pluralize(n, forms) {
   return forms[2];
 }
 
-document.getElementById('row-advance').addEventListener('click', () => {
+document.getElementById('row-advance').addEventListener('click', async () => {
   if (!currentGrid) return;
+
+  // Автосохранение, если узор не сохранён
+  if (!currentFavoriteKey) {
+    const ok = await autoSaveCurrentPattern();
+    if (!ok) return;  // лимит достигнут — не продвигаем
+  }
 
   if (activeTab === 'scheme') {
     workedRowsScheme++;
@@ -1058,7 +1093,6 @@ document.getElementById('row-advance').addEventListener('click', () => {
     renderScheme(currentGrid);
     fitSchemeToViewport('scheme');
   } else if (activeTab === 'lazy') {
-    // Если текущая строка — последняя в паре (чётный currentRowLazy), пара завершена
     if (currentRowLazy % 2 === 0) workedRowsLazy++;
     currentRowLazy++;
     if (currentRowLazy > currentGrid.length * 2) currentRowLazy = 1;
@@ -1066,10 +1100,17 @@ document.getElementById('row-advance').addEventListener('click', () => {
     renderSchemeLazy(currentGrid);
     fitSchemeToViewport('scheme-lazy');
   }
+
+  await updateFavoriteProgress();
 });
 
-document.getElementById('row-reset').addEventListener('click', () => {
+document.getElementById('row-reset').addEventListener('click', async () => {
   if (!currentGrid) return;
+
+  if (!currentFavoriteKey) {
+    const ok = await autoSaveCurrentPattern();
+    if (!ok) return;
+  }
 
   if (activeTab === 'scheme') {
     currentRowScheme = 1;
@@ -1084,6 +1125,72 @@ document.getElementById('row-reset').addEventListener('click', () => {
     renderSchemeLazy(currentGrid);
     fitSchemeToViewport('scheme-lazy');
   }
+
+  await updateFavoriteProgress();
 });
+
+async function autoSaveCurrentPattern() {
+  if (!currentGrid) return false;
+
+  try {
+    // Получаем список ключей
+    const keysResp = await vkBridge.send('VKWebAppStorageGetKeys', { count: 1000, offset: 0 });
+    const allKeys = (keysResp.keys || []).filter(k => k.startsWith(FAVORITES_KEY_PREFIX));
+
+    // Получаем значения
+    let existingItems = [];
+    if (allKeys.length > 0) {
+      const valuesResp = await vkBridge.send('VKWebAppStorageGet', { keys: allKeys });
+      existingItems = (valuesResp.keys || [])
+        .filter(item => item.value && item.value.length > 0)
+        .map(item => { try { return { key: item.key, ...JSON.parse(item.value) }; } catch { return null; } })
+        .filter(Boolean);
+    }
+
+    const currentSerialized = serializeGrid(currentGrid);
+    const duplicate = existingItems.find(item => item.g === currentSerialized);
+    if (duplicate) {
+      // Уже есть — просто запоминаем ключ
+      currentFavoriteKey = duplicate.key;
+      return true;
+    }
+
+    if (existingItems.length >= FAVORITES_LIMIT) {
+      // Лимит — не сохраняем, показываем предупреждение
+      const err = document.getElementById('favorites-error');
+      if (err) {
+        err.textContent = `Достигнут лимит избранного (${FAVORITES_LIMIT}). Прогресс не сохранён.`;
+        err.hidden = false;
+      }
+      return false;
+    }
+
+    // Сохраняем
+    const ts = Date.now();
+    const key = FAVORITES_KEY_PREFIX + ts;
+    const settings = readSettingsFromInputs();
+    const payload = {
+      w: currentGrid[0].length,
+      h: currentGrid.length,
+      sh: settings.symmetricH,
+      sv: settings.symmetricV,
+      g: currentSerialized,
+      ts,
+      crs: currentRowScheme,
+      wrs: workedRowsScheme,
+      crl: currentRowLazy,
+      wrl: workedRowsLazy,
+      circ: currentCircular,
+    };
+
+    await vkBridge.send('VKWebAppStorageSet', { key, value: JSON.stringify(payload) });
+    currentFavoriteKey = key;
+    await loadFavorites();
+    return true;
+  } catch (err) {
+    console.error('Ошибка автосохранения:', err);
+    return false;
+  }
+}
 
 activateTab('pattern');

@@ -608,7 +608,7 @@ function generateAndRender() {
   try {
     const grid = generatePattern(s.width, s.height, s.symmetricH, s.symmetricV);
     currentGrid = grid;
-    currentFavoriteKey = null; 
+    currentFavoriteKey = null;
     currentCircular = s.circular;
     currentRowScheme = 1;
     workedRowsScheme = 0;
@@ -734,7 +734,7 @@ async function saveCurrentPattern() {
       circ: currentCircular,
     };
 
-        await vkBridge.send('VKWebAppStorageSet', {
+    await vkBridge.send('VKWebAppStorageSet', {
       key,
       value: JSON.stringify(payload),
     });
@@ -1096,6 +1096,36 @@ document.getElementById('row-advance').addEventListener('click', async () => {
     if (currentRowLazy % 2 === 0) workedRowsLazy++;
     currentRowLazy++;
     if (currentRowLazy > currentGrid.length * 2) currentRowLazy = 1;
+    updateRowCounter();
+    renderSchemeLazy(currentGrid);
+    fitSchemeToViewport('scheme-lazy');
+  }
+
+  await updateFavoriteProgress();
+});
+
+document.getElementById('row-decrement').addEventListener('click', async () => {
+  if (!currentGrid) return;
+
+  // Автосохранение, если узор не сохранён
+  if (!currentFavoriteKey) {
+    const ok = await autoSaveCurrentPattern();
+    if (!ok) return;
+  }
+
+  if (activeTab === 'scheme') {
+    // Уменьшаем
+    if (workedRowsScheme > 0) workedRowsScheme--;
+    currentRowScheme--;
+    if (currentRowScheme < 1) currentRowScheme = currentGrid.length;  // «оборачиваем» на последний ряд
+    updateRowCounter();
+    renderScheme(currentGrid);
+    fitSchemeToViewport('scheme');
+  } else if (activeTab === 'lazy') {
+    // Уменьшаем
+    if (currentRowLazy % 2 === 1 && workedRowsLazy > 0) workedRowsLazy--;
+    currentRowLazy--;
+    if (currentRowLazy < 1) currentRowLazy = currentGrid.length * 2;
     updateRowCounter();
     renderSchemeLazy(currentGrid);
     fitSchemeToViewport('scheme-lazy');

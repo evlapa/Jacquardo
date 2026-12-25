@@ -110,37 +110,47 @@
     <form method="dialog" id="settings-form">
       <h2>Настройки узора</h2>
 
-      <label>
-        Петли в раппорте (3–20)
-        <input type="number" id="width" min="3" max="20" value="10" required>
-      </label>
+      <div class="settings-section">
+        <div class="settings-section-title">Раппорт</div>
+        <div class="settings-row">
+          <label class="field">
+            <span>Петли (3-20)</span>
+            <input type="number" id="width" min="3" max="20" value="10" required>
+          </label>
+          <label class="field">
+            <span>Ряды (3-20)</span>
+            <input type="number" id="height" min="3" max="20" value="8" required>
+          </label>
+        </div>
+      </div>
 
-      <label>
-        Ряды в раппорте (3–20)
-        <input type="number" id="height" min="3" max="20" value="8" required>
-      </label>
+      <div class="settings-section">
+        <div class="settings-section-title">Симметрия</div>
+        <div class="settings-row">
+          <label class="checkbox-label compact">
+            <input type="checkbox" id="symmetric-h">
+            <span>Горизонтальная</span>
+          </label>
+          <label class="checkbox-label compact">
+            <input type="checkbox" id="symmetric-v">
+            <span>Вертикальная</span>
+          </label>
+        </div>
+      </div>
 
-      <label class="checkbox-label">
-        <input type="checkbox" id="symmetric-h">
-        Симметрия по горизонтали
-      </label>
-
-      <label class="checkbox-label">
-        <input type="checkbox" id="symmetric-v">
-        Симметрия по вертикали
-      </label>
-
-      <fieldset class="radio-fieldset">
-        <legend>Тип вязания</legend>
-        <label class="radio-label">
-          <input type="radio" name="knitting-type" id="knitting-rotary" value="rotary" checked>
-          Поворотные ряды
-        </label>
-        <label class="radio-label">
-          <input type="radio" name="knitting-type" id="knitting-circular" value="circular">
-          Круговые ряды
-        </label>
-      </fieldset>
+      <div class="settings-section">
+        <div class="settings-section-title">Ряды</div>
+        <div class="settings-row">
+          <label class="radio-label compact">
+            <input type="radio" name="knitting-type" id="knitting-rotary" value="rotary" checked>
+            <span>Поворотные</span>
+          </label>
+          <label class="radio-label compact">
+            <input type="radio" name="knitting-type" id="knitting-circular" value="circular">
+            <span>Круговые</span>
+          </label>
+        </div>
+      </div>
 
       <p id="combinations-info" class="combinations-info"></p>
 

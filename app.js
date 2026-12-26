@@ -986,11 +986,11 @@ function buildLegendScheme() {
     </span>
     <span class="legend-item">
       <span class="legend-cell">○<span class="cell-corner">${CORNER_PLUS_DOT_SVG}</span></span>
-      <span>при провязывании петли предварительно сделать накид нитью другого цвета, <b>начиная со 2-го раппорта</b></span>
+      <span>при провязывании петли предварительно сделать накид нитью другого цвета: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
     </span>
     <span class="legend-item">
       <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_DOT_SVG}</span></span>
-      <span>провязать петлю вместе с накидом предыдущего ряда, <b>начиная со 2-го раппорта</b></span>
+      <span>провязать петлю вместе с накидом предыдущего ряда: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
     </span>
     <span class="legend-item">⚠️ При круговом вязании все ряды читать справа налево. При вязании поворотными рядами нечётные ряды читать справа налево, чётные — слева направо.</span>
   `;
@@ -1007,7 +1007,7 @@ function buildLegendLazy() {
     </span>
     <span class="legend-item">
       <span class="legend-cell">U<span class="cell-corner">${CORNER_PLUS_DOT_SVG}</span></span>
-      <span>снять изнаночной с накидом, <b>начиная со 2-го раппорта</b></span>
+      <span>снять изнаночной с накидом: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
     </span>
     <span class="legend-item">
       <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_SVG}</span></span>
@@ -1015,7 +1015,7 @@ function buildLegendLazy() {
     </span>
     <span class="legend-item">
       <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_DOT_SVG}</span></span>
-      <span>провязать петлю с накидом цветом 1, <b>начиная со 2-го раппорта</b></span>
+      <span>провязать петлю с накидом цветом 1: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
     </span>
     <span class="legend-item">
       <span class="legend-cell">●<span class="cell-corner">${CORNER_MINUS_SVG}</span></span>
@@ -1023,7 +1023,7 @@ function buildLegendLazy() {
     </span>
     <span class="legend-item">
       <span class="legend-cell">●<span class="cell-corner">${CORNER_MINUS_DOT_SVG}</span></span>
-      <span>провязать петлю с накидом цветом 2, <b>начиная со 2-го раппорта</b></span>
+      <span>провязать петлю с накидом цветом 2: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
     </span>
     <span class="legend-item">⚠️ При круговом вязании все ряды читать справа налево. При вязании поворотными рядами нечётные ряды читать справа налево, чётные — слева направо.</span>
   `;

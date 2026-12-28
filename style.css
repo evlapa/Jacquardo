@@ -620,3 +620,18 @@ body {
   font-weight: 700;
   color: #2b2b2b;
 }
+
+.scheme-table tr td.row-start {
+  background: #61b268;
+}
+
+.scheme-table td.slip-yarn {
+    font-weight: 900;
+    text-decoration: underline;
+    text-underline-offset: -14px;
+    text-decoration-thickness: 2px;
+}
+
+.legend-cell.legend-cell-green {
+  background: #61b268;
+}

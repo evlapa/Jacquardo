@@ -330,10 +330,17 @@ function renderScheme(grid) {
 
   rows.forEach((row, i) => {
     const tr = document.createElement('tr');
+    const rowNumber = height - i;
+    const isRightToLeft = currentCircular ? true : (rowNumber % 2 === 1);
+    const n = row.length;
 
-    row.forEach(cell => {
+    row.forEach((cell, c) => {
       const td = document.createElement('td');
       td.textContent = cell.symbol;
+
+      // Зелёная граница у клетки, с которой начинается ряд
+      const isStart = isRightToLeft ? (c === n - 1) : (c === 0);
+      if (isStart) td.classList.add('row-start');
 
       const cornerSvg = getCornerSvg(cell);
       if (cornerSvg) {
@@ -345,7 +352,6 @@ function renderScheme(grid) {
       tr.appendChild(td);
     });
 
-    const rowNumber = height - i;
     if (rowNumber === currentRowScheme) tr.classList.add('active-row');
     const numTd = document.createElement('td');
     numTd.className = 'row-number';
@@ -374,10 +380,22 @@ function renderSchemeLazy(grid) {
 
   rows.forEach((row, i) => {
     const tr = document.createElement('tr');
+    const pairNumber = height - Math.floor(i / 2);
+    const isRightToLeft = currentCircular ? true : (pairNumber % 2 === 1);
+    const n = row.length;
 
-    row.forEach(cell => {
+    row.forEach((cell, c) => {
       const td = document.createElement('td');
       td.textContent = cell.symbol;
+
+      // Зелёная граница у клетки, с которой начинается ряд
+      const isStart = isRightToLeft ? (c === n - 1) : (c === 0);
+      if (isStart) td.classList.add('row-start');
+
+      // U с подчеркиванием — повторное снятие с накидом
+      if (cell.slipWithYarn) {
+        td.classList.add('slip-yarn');
+      }
 
       const cornerSvg = getCornerSvg(cell);
       if (cornerSvg) {
@@ -389,7 +407,6 @@ function renderSchemeLazy(grid) {
       tr.appendChild(td);
     });
 
-    const pairNumber = height - Math.floor(i / 2);
     const sub = (i % 2 === 0) ? '2' : '1';
     const numTd = document.createElement('td');
     numTd.className = 'row-number';
@@ -422,10 +439,12 @@ function buildLazyScheme(grid, circular = false) {
     rows.push(reversedRow.map(c => ({
       symbol: c === 0 ? SYMBOL_SLIP : SYMBOL_DOT,
       plus: false, plusSecond: false, minus: false, minusSecond: false,
+      slipWithYarn: false,
     })));
     rows.push(reversedRow.map(c => ({
       symbol: c === 0 ? SYMBOL_EMPTY : SYMBOL_SLIP,
       plus: false, plusSecond: false, minus: false, minusSecond: false,
+      slipWithYarn: false,
     })));
   }
 
@@ -471,6 +490,18 @@ function buildLazyScheme(grid, circular = false) {
   });
 
   placeMinus(rows, true);
+  // --- Расстановка slipWithYarn (повторное снятие с накидом) ---
+  // Если в строке i есть plus (снята с накидом), а в строке выше (i-1) — U,
+  // то эта U тоже снимается с накидом (помечаем slipWithYarn).
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+    const above = rows[i - 1];
+    for (let c = 0; c < row.length; c++) {
+      if (row[c].plus && above[c].symbol === 'U') {
+        above[c].slipWithYarn = true;
+      }
+    }
+  }
   return rows;
 }
 
@@ -970,6 +1001,8 @@ function openLegend() {
 
 function buildLegendScheme() {
   return `
+  <span class="legend-item">
+    <span class="legend-item"><span class="legend-cell legend-cell-green"></span>начало ряда</span></span>
     <span class="legend-item"><span class="legend-cell">○</span> цвет 1</span>
     <span class="legend-item"><span class="legend-cell">●</span> цвет 2</span>
     <span class="legend-item">
@@ -998,32 +1031,37 @@ function buildLegendScheme() {
 
 function buildLegendLazy() {
   return `
+  <span class="legend-item"><span class="legend-cell legend-cell-green"></span>начало ряда</span></span>
     <span class="legend-item"><span class="legend-cell">○</span> цвет 1</span>
     <span class="legend-item"><span class="legend-cell">●</span> цвет 2</span>
     <span class="legend-item"><span class="legend-cell">U</span> снять изнаночной (в лицевом ряду нить за работой, в изнаночном — перед работой)</span>
     <span class="legend-item">
       <span class="legend-cell">U<span class="cell-corner">${CORNER_PLUS_SVG}</span></span>
-      снять изнаночной с накидом
+      выполнить накид и снять петлю изнаночной
     </span>
     <span class="legend-item">
       <span class="legend-cell">U<span class="cell-corner">${CORNER_PLUS_DOT_SVG}</span></span>
-      <span>снять изнаночной с накидом: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
+      <span>выполнить накид и снять петлю изнаночной: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
+    </span>
+    <span class="legend-item">
+        <span class="legend-cell" style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: -14px; font-weight: 900;">U</span>
+      <span>снять петлю + накид(ы) предыдущего ряда изнаночной</span>
     </span>
     <span class="legend-item">
       <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_SVG}</span></span>
-      провязать петлю с накидом цветом 1
+      провязать петлю + накид(ы) предыдущего ряда цветом 1
     </span>
     <span class="legend-item">
       <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_DOT_SVG}</span></span>
-      <span>провязать петлю с накидом цветом 1: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
+      <span>провязать петлю + накид(ы) предыдущего ряда цветом 1: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
     </span>
     <span class="legend-item">
       <span class="legend-cell">●<span class="cell-corner">${CORNER_MINUS_SVG}</span></span>
-      провязать петлю с накидом цветом 2
+      провязать петлю + накид(ы) предыдущего ряда цветом 2
     </span>
     <span class="legend-item">
       <span class="legend-cell">●<span class="cell-corner">${CORNER_MINUS_DOT_SVG}</span></span>
-      <span>провязать петлю с накидом цветом 2: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
+      <span>провязать петлю + накид(ы) предыдущего ряда цветом 2: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
     </span>
     <span class="legend-item">⚠️ При круговом вязании все ряды читать справа налево. При вязании поворотными рядами нечётные ряды читать справа налево, чётные — слева направо.</span>
   `;

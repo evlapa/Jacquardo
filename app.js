@@ -584,36 +584,42 @@ function tile(grid, mode, repeatsX, repeatsY) {
 
   return result;
 }
-
 function renderColorGrid(container, grid, cellPx) {
   if (!container) return;
   container.innerHTML = '';
-
-  const useSvg = cellPx >= SVG_MIN_CELL_PX;
 
   const table = document.createElement('table');
   table.className = 'color-table';
   table.style.setProperty('--cell-size', cellPx + 'px');
 
-  grid.forEach((row) => {
+  // Отрисовка снизу вверх, чтобы верхние петли перекрывали нижние
+  const rows = [...grid].reverse();
+
+  rows.forEach((row) => {
     const tr = document.createElement('tr');
+
     [...row].reverse().forEach((colorIndex) => {
       const td = document.createElement('td');
       const color = colorIndex === 0 ? COLOR_BASE : COLOR_JACQUARD;
 
-      if (useSvg) {
-        td.style.color = color;
-        td.innerHTML = STITCH_SVG;
-      } else {
-        td.style.background = color;
-      }
+      const wrap = document.createElement('div');
+      wrap.className = 'stitch-wrap';
+
+      const shape = document.createElement('div');
+      shape.className = 'stitch-shape';
+      shape.style.background = color;
+
+      wrap.appendChild(shape);
+      td.appendChild(wrap);
       tr.appendChild(td);
     });
+
     table.appendChild(tr);
   });
 
   container.appendChild(table);
 }
+
 
 function renderExamples(grid) {
   const w = grid[0].length;

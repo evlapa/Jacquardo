@@ -584,6 +584,7 @@ function tile(grid, mode, repeatsX, repeatsY) {
 
   return result;
 }
+
 function renderColorGrid(container, grid, cellPx) {
   if (!container) return;
   container.innerHTML = '';
@@ -602,13 +603,14 @@ function renderColorGrid(container, grid, cellPx) {
       const td = document.createElement('td');
       const color = colorIndex === 0 ? COLOR_BASE : COLOR_JACQUARD;
 
-      const wrap = document.createElement('div');
+            const wrap = document.createElement('div');
       wrap.className = 'stitch-wrap';
+      wrap.style.filter = `drop-shadow(0 2px 2px ${color}80)`;
 
       const shape = document.createElement('div');
       shape.className = 'stitch-shape';
       shape.style.background = color;
-
+      
       wrap.appendChild(shape);
       td.appendChild(wrap);
       tr.appendChild(td);

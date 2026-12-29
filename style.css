@@ -186,6 +186,7 @@ body {
   overflow: hidden;
   display: flex;
   justify-content: center;
+  filter: blur(1.5px);
 }
 
 .color-table {

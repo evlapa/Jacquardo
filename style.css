@@ -209,7 +209,6 @@ body {
 .stitch-wrap {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
 }
 
 .stitch-shape {

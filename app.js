@@ -1077,7 +1077,7 @@ function buildLegendLazy() {
     </span>
     <span class="legend-item">
       <span class="legend-cell">U<span class="cell-corner">${CORNER_PLUS_DOT_SVG}</span></span>
-      <span>выполнить накид и снять петлю изнаночной: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
+      <span>выполнить накид и снять петлю изнаночной: в лицевых рядах цвета 1 И изнаночных рядах цвета 2 - <b>начиная со 2-го раппорта</b>, в изнаночных рядах цвета 1 И лицевых рядах цвета 2 - во всех раппортах, <b>кроме последнего</b></span>
     </span>
     <span class="legend-item">
       <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_SVG}</span></span>

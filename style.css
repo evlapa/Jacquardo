@@ -627,9 +627,9 @@ body {
 
 .scheme-table td.slip-yarn {
     font-weight: 900;
-    text-decoration: underline;
+    /* text-decoration: underline;
     text-underline-offset: -14px;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 2px; */
 }
 
 .legend-cell.legend-cell-green {

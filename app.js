@@ -272,8 +272,16 @@ function buildScheme(grid, circular = false) {
   rows.forEach((row, i) => {
     const rowNumber = height - i;
     const isRightToLeft = circular ? true : (rowNumber % 2 === 1);
-    placePlus(row, findRuns(row, SYMBOL_EMPTY), isRightToLeft);
-    placePlus(row, findRuns(row, SYMBOL_DOT), isRightToLeft);
+
+    const allEmpty = row.every(cell => cell.symbol === SYMBOL_EMPTY);
+    const allDot = row.every(cell => cell.symbol === SYMBOL_DOT);
+
+    if (allEmpty || allDot) {
+      placePlusAllSame(row, isRightToLeft);
+    } else {
+      placePlus(row, findRuns(row, SYMBOL_EMPTY), isRightToLeft);
+      placePlus(row, findRuns(row, SYMBOL_DOT), isRightToLeft);
+    }
   });
 
   // (+) на стыке — только один на строку
@@ -281,6 +289,10 @@ function buildScheme(grid, circular = false) {
     const rowNumber = height - i;
     const isRightToLeft = circular ? true : (rowNumber % 2 === 1);
     const n = row.length;
+
+    const allEmpty = row.every(cell => cell.symbol === SYMBOL_EMPTY);
+    const allDot = row.every(cell => cell.symbol === SYMBOL_DOT);
+    if (allEmpty || allDot) return;
 
     // На стыке — серия только одного символа (○ или ●).
     // Проверяем оба, но плюсSecond — один.
@@ -452,7 +464,14 @@ function buildLazyScheme(grid, circular = false) {
   rows.forEach((row, i) => {
     const pairNumber = height - Math.floor(i / 2);
     const isRightToLeft = circular ? true : (pairNumber % 2 === 1);
-    placePlus(row, findRuns(row, SYMBOL_SLIP), isRightToLeft);
+
+    // Если строка целиком из U — особая расстановка (через одну, начиная со второй)
+    const allSlip = row.every(cell => cell.symbol === SYMBOL_SLIP);
+    if (allSlip) {
+      placePlusAllSame(row, isRightToLeft);
+    } else {
+      placePlus(row, findRuns(row, SYMBOL_SLIP), isRightToLeft);
+    }
   });
 
   // (+) на стыке — только один на строку
@@ -460,6 +479,8 @@ function buildLazyScheme(grid, circular = false) {
     const pairNumber = height - Math.floor(i / 2);
     const isRightToLeft = circular ? true : (pairNumber % 2 === 1);
     const n = row.length;
+
+    if (row.every(cell => cell.symbol === SYMBOL_SLIP)) return;  // пропускаем
 
     let headRun = 0, tailRun = 0;
     if (isRightToLeft) {
@@ -503,6 +524,17 @@ function buildLazyScheme(grid, circular = false) {
     }
   }
   return rows;
+}
+
+function placePlusAllSame(row, isRightToLeft) {
+  const n = row.length;
+  if (isRightToLeft) {
+    // Вторая при чтении справа налево — индекс n-2, затем n-4, ...
+    for (let k = n - 2; k >= 0; k -= 2) row[k].plus = true;
+  } else {
+    // Вторая при чтении слева направо — индекс 1, затем 3, ...
+    for (let k = 1; k < n; k += 2) row[k].plus = true;
+  }
 }
 
 function fitSchemeToViewport(containerId) {
@@ -1034,7 +1066,11 @@ function buildLegendLazy() {
   <span class="legend-item"><span class="legend-cell legend-cell-green"></span>начало ряда</span></span>
     <span class="legend-item"><span class="legend-cell">○</span> цвет 1</span>
     <span class="legend-item"><span class="legend-cell">●</span> цвет 2</span>
-    <span class="legend-item"><span class="legend-cell">U</span> снять изнаночной (в лицевом ряду нить за работой, в изнаночном — перед работой)</span>
+    <span class="legend-item"><span class="legend-cell">U</span> снять петлю изнаночной (в лицевом ряду нить за работой, в изнаночном — перед работой)</span>
+     <span class="legend-item">
+        <span class="legend-cell" style="font-weight: 900;">U</span>
+      <span>снять петлю <b>+ ее накид(ы)</b> (из предыдущего ряда) изнаночной (в лицевом ряду нить за работой, в изнаночном — перед работой)</span>
+    </span>
     <span class="legend-item">
       <span class="legend-cell">U<span class="cell-corner">${CORNER_PLUS_SVG}</span></span>
       выполнить накид и снять петлю изнаночной
@@ -1042,10 +1078,6 @@ function buildLegendLazy() {
     <span class="legend-item">
       <span class="legend-cell">U<span class="cell-corner">${CORNER_PLUS_DOT_SVG}</span></span>
       <span>выполнить накид и снять петлю изнаночной: в лицевых рядах - <b>начиная со 2-го раппорта</b>, в изнаночных рядах - во всех раппортах, <b>кроме последнего</b></span>
-    </span>
-    <span class="legend-item">
-        <span class="legend-cell" style="text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: -14px; font-weight: 900;">U</span>
-      <span>снять петлю + накид(ы) предыдущего ряда изнаночной</span>
     </span>
     <span class="legend-item">
       <span class="legend-cell">○<span class="cell-corner">${CORNER_MINUS_SVG}</span></span>
